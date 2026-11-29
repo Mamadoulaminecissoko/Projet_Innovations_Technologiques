@@ -94,8 +94,6 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.caption("Responsable du module : Mamadou Lamine CISSOKO")
-
 st.divider()
 
 st.info(

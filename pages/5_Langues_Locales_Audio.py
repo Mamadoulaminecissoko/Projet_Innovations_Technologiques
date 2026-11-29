@@ -14,8 +14,8 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("🔊 Module 5 : Langues locales & audio")
-st.caption("Module géré par : **Mame Diarra NDIAYE**")
+st.title("🔊 Conseils Vocaux en Langues Nationales")
+st.caption("Accessibilité audio et écrite en Français, Wolof, Pulaar et Sérère")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "data" / "langues_locales.json"
@@ -78,7 +78,10 @@ visible_messages = [
 st.markdown("---")
 st.subheader(f"📢 Conseils en {selected_language_name}")
 
-supported_tts_languages = tts_langs()
+try:
+    supported_tts_languages = tts_langs()
+except Exception:
+    supported_tts_languages = {}
 for message in visible_messages:
     message_id = message["id"]
     text = message.get(language_code) or message.get("fr")

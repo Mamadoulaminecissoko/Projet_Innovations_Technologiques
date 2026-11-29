@@ -12,8 +12,8 @@ st.set_page_config(
 # -------------------------------------------------------------
 # TITRE ET EN-TÊTE DU MODULE
 # -------------------------------------------------------------
-st.title("💉 Module 4 : Carnet de Santé & Rappels Vaccinaux")
-st.caption("Programme Élargi de Vaccination (PEV) — Ministère de la Santé du Sénégal | Responsable : **Colle SYLL**")
+st.title("💉 Carnet de Santé & Rappels Vaccinaux")
+st.caption("Programme Élargi de Vaccination (PEV) — Ministère de la Santé du Sénégal")
 
 st.markdown("""
 Ce module permet aux mères et aux sages-femmes de suivre précisément les vaccins obligatoires et gratuits de l'enfant 

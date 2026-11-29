@@ -13,8 +13,8 @@ st.set_page_config(
 # -------------------------------------------------------------
 # TITRE & EN-TÊTE DU MODULE
 # -------------------------------------------------------------
-st.title("🥣 Module 3 : Conseiller Nutritionnel & Croissance OMS (0 à 5 ans)")
-st.caption("Normes OMS & Valorisation des Produits Locaux du Sénégal | Responsable : **Adja Fatou Binetou SARR**")
+st.title("🥣 Nutrition Infantile & Croissance OMS (0 à 5 ans)")
+st.caption("Normes OMS & Valorisation des Produits Locaux du Sénégal")
 
 st.markdown("""
 Ce module permet aux mères et agents de santé d'évaluer la croissance pondérale de l'enfant selon les **courbes officielles de l'OMS (Z-scores Poids/Âge)**, 
@@ -349,8 +349,6 @@ with tab5:
     fiche_texte = f"""======================================================================
                FICHE DE SUIVI NUTRITIONNEL PÉDIATRIQUE (OMS)
                           PLATEFORME MAMACARE IA
-             Université Assane Seck de Ziguinchor (UASZ) - Groupe 10
-             Module géré par : ADJA FATOU BINETOU SARR
 ======================================================================
 
 1. IDENTITÉ DE L'ENFANT
@@ -410,4 +408,4 @@ Fiche générée automatiquement par MamaCare IA — Santé Maternelle & Pédiat
     )
 
 st.markdown("---")
-st.caption("MamaCare IA — Module 3 Nutrition Pédiatrique OMS — UASZ L3 Ingénierie Informatique — Adja Fatou Binetou SARR")
+st.caption("MamaCare IA — Nutrition Pédiatrique & Suivi de Croissance OMS")

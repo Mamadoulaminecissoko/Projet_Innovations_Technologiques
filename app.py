@@ -1,90 +1,88 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="MamaCare IA - Santé Maternelle & Pédiatrie",
+    page_title="MamaCare IA — Santé Maternelle & Pédiatrie",
     page_icon="🤱",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Barre latérale institutionnelle
+# Barre latérale sobre et professionnelle
 with st.sidebar:
     st.markdown("## 🤱 MamaCare IA")
-    st.caption("Université Assane Seck de Ziguinchor (UASZ)\nL3 Ingénierie Informatique — Groupe N° 10")
+    st.caption("Santé Maternelle & Pédiatrie (0–5 ans)")
     st.divider()
-    st.markdown("**👥 Équipe du projet :**")
-    st.markdown(
-        "- Mamadou SENE *(Chatbot IA)*\n"
-        "- Mamadou Lamine CISSOKO *(Triage PCIME)*\n"
-        "- Adja Fatou Binetou SARR *(Nutrition OMS)*\n"
-        "- Colle SYLL *(Calendrier Vaccinal)*\n"
-        "- Mame Diarra NDIAYE *(Langues & Audio)*"
-    )
+    st.markdown("**🌐 Langues disponibles :**")
+    st.markdown("Français • Wolof • Pulaar • Sérère")
     st.divider()
     st.warning(
-        "⚖️ **Charte Éthique OMS :**\n"
-        "Informer et orienter, **jamais diagnostiquer** ni prescrire de médicament."
+        "⚖️ **Charte Éthique OMS**\n\n"
+        "Informer et orienter uniquement — **jamais diagnostiquer** ni prescrire de médicament."
     )
 
 # En-tête principal
-st.title("🤱 MamaCare IA — Assistante Santé Maternelle & Pédiatrie")
-st.caption("Plateforme multilingue (Français, Wolof, Pulaar, Sérère) basée sur les directives de l'OMS et du Ministère de la Santé du Sénégal.")
-
-st.info(
-    "💡 **Notre mission :** Briser la barrière linguistique et offrir aux mères un accès immédiat, "
-    "fiable et vocal aux conseils de prévention pédiatrique (0 à 5 ans)."
+st.title("🤱 MamaCare IA")
+st.subheader("Plateforme multilingue d'accompagnement en santé maternelle et pédiatrique")
+st.caption(
+    "Recommandations basées sur les directives officielles de l'OMS, de l'UNICEF "
+    "et du Ministère de la Santé et de l'Action Sociale du Sénégal."
 )
 
-st.markdown("### 🧭 Modules de la plateforme")
+st.info(
+    "💡 **Accès rapide & inclusif :** Retrouvez des conseils fiables en **Français, Wolof, Pulaar et Sérère** "
+    "pour le suivi quotidien des enfants de 0 à 5 ans."
+)
+
+st.markdown("### 🧭 Services disponibles")
 
 col1, col2, col3 = st.columns(3)
 
 with col1:
     with st.container(border=True):
-        st.markdown("### 💬 1. Chatbot IA Médical")
-        st.caption("**Responsable : Mamadou SENE**")
+        st.markdown("#### 💬 Assistant IA")
         st.write(
-            "Posez vos questions à l'écrit ou au micro à une IA encadrée par les directives "
-            "de l'OMS et du Ministère de la Santé du Sénégal."
+            "Posez vos questions par écrit ou à la voix et obtenez des réponses validées "
+            "avec lecture audio dans votre langue."
         )
+        st.page_link("pages/1_Chatbot_IA.py", label="Ouvrir l'Assistant IA →", use_container_width=True)
 
 with col2:
     with st.container(border=True):
-        st.markdown("### 🩺 2. Triage des Symptômes")
-        st.caption("**Responsable : Mamadou Lamine CISSOKO**")
+        st.markdown("#### 🩺 Triage des Symptômes")
         st.write(
-            "Évaluation rapide selon le protocole OMS/PCIME (Vert, Jaune, Rouge) et "
-            "orientation immédiate vers les centres de santé de Ziguinchor."
+            "Évaluez rapidement les symptômes (protocole OMS/PCIME) pour distinguer "
+            "les soins à domicile des signes d'urgence."
         )
+        st.page_link("pages/2_Triage_Symptomes.py", label="Vérifier des symptômes →", use_container_width=True)
 
 with col3:
     with st.container(border=True):
-        st.markdown("### 🥣 3. Nutrition Infantile OMS")
-        st.caption("**Responsable : Adja Fatou Binetou SARR**")
+        st.markdown("#### 🥣 Nutrition Infantile")
         st.write(
-            "Guide nutritionnel de 0 à 5 ans adapté aux aliments locaux sénégalais "
-            "(rouye enrichi, bouye, niébé, moringa) et suivi Poids/Âge."
+            "Suivez la courbe de croissance Poids/Âge (OMS) et découvrez des recettes "
+            "adaptées aux produits locaux sénégalais."
         )
+        st.page_link("pages/3_Nutrition_OMS.py", label="Ouvrir le guide Nutrition →", use_container_width=True)
 
 col4, col5 = st.columns(2)
 
 with col4:
     with st.container(border=True):
-        st.markdown("### 💉 4. Calendrier Vaccinal PEV")
-        st.caption("**Responsable : Colle SYLL**")
+        st.markdown("#### 💉 Carnet & Calendrier Vaccinal")
         st.write(
-            "Carnet numérique et calcul automatique des échéances du Programme Élargi "
-            "de Vaccination (PEV) du Sénégal avec rappels SMS/WhatsApp."
+            "Suivez les vaccins gratuits du Programme Élargi de Vaccination (PEV) du Sénégal "
+            "et générez des rappels personnalisés."
         )
+        st.page_link("pages/4_Calendrier_Vaccinal.py", label="Consulter le Carnet Vaccinal →", use_container_width=True)
 
 with col5:
     with st.container(border=True):
-        st.markdown("### 🔊 5. Langues Locales & Audio")
-        st.caption("**Responsable : Mame Diarra NDIAYE**")
+        st.markdown("#### 🔊 Conseils Vocaux Multilingues")
         st.write(
-            "Conseils vocaux et écrits disponibles en **Français, Wolof, Pulaar et Sérère** "
-            "pour les mères non francophones."
+            "Écoutez les conseils essentiels (allaitement, SRO, urgences) directement "
+            "en Français, Wolof, Pulaar et Sérère."
         )
+        st.page_link("pages/5_Langues_Locales_Audio.py", label="Écouter les conseils audio →", use_container_width=True)
 
 st.markdown("---")
-st.markdown("👉 **Utilisez le menu à gauche pour ouvrir l'un des 5 modules.**")
+st.caption("MamaCare IA — Outil d'information et d'orientation en santé maternelle et infantile. En cas d'urgence, contactez immédiatement le poste de santé le plus proche.")
