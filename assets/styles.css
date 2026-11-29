@@ -62,6 +62,7 @@ header[data-testid="stHeader"] {
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0B4F43 0%, #094238 82%, #07382F 100%) !important;
     border-right: none !important;
+    min-width: 258px !important;
 }
 
 section[data-testid="stSidebar"] > div:first-child {
@@ -117,6 +118,8 @@ section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p {
     font-size: 0.88rem !important;
     font-weight: 500 !important;
     color: #E8F4EF !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
 }
 
 .mc-nav-active a[data-testid="stPageLink-NavLink"] {
@@ -701,7 +704,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
    ============================================================ */
 @media (max-width: 768px) {
     .block-container {
-        padding-top: 0.75rem !important;
+        padding-top: 2.8rem !important;
         padding-left: 0.85rem !important;
         padding-right: 0.85rem !important;
     }
