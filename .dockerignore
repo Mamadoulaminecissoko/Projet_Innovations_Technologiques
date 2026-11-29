@@ -9,3 +9,6 @@ venv/
 audios_wolof/
 Dockerfile
 .dockerignore
+local_data/
+*.db
+tests/

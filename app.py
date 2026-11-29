@@ -1,4 +1,5 @@
 import streamlit as st
+from utils.profile_ui import render_sidebar_profile_selector
 
 st.set_page_config(
     page_title="MamaCare IA — Santé Maternelle & Pédiatrie",
@@ -19,6 +20,8 @@ with st.sidebar:
         "⚖️ **Charte Éthique OMS**\n\n"
         "Informer et orienter uniquement — **jamais diagnostiquer** ni prescrire de médicament."
     )
+
+render_sidebar_profile_selector()
 
 # En-tête principal
 st.title("🤱 MamaCare IA")

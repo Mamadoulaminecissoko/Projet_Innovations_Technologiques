@@ -20,3 +20,8 @@ temp_audio/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Données locales utilisateurs (SQLite - ne jamais pousser sur Git)
+local_data/
+*.db
+*.sqlite3

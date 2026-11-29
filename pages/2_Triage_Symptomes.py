@@ -1,7 +1,11 @@
-
-import streamlit as st
 import json
 import os
+
+import streamlit as st
+
+from utils.database import add_triage_record, delete_triage_record, get_triage_history
+from utils.medical_logic import evaluer_triage_pcime, grouper_structures_sante
+from utils.profile_ui import render_sidebar_profile_selector
 
 # --------------------------------------------------
 # CONFIGURATION
@@ -10,14 +14,14 @@ import os
 st.set_page_config(
     page_title="Triage pédiatrique | MamaCare IA",
     page_icon="🩺",
-    layout="wide"
+    layout="wide",
 )
 
 DATA_PATH = os.path.join(
     os.path.dirname(__file__),
     "..",
     "data",
-    "symptomes_pcime.json"
+    "symptomes_pcime.json",
 )
 
 st.markdown("""
@@ -52,6 +56,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+active_profile = render_sidebar_profile_selector()
+
 
 # --------------------------------------------------
 # CHARGEMENT DES DONNEES
@@ -73,6 +79,25 @@ except (FileNotFoundError, json.JSONDecodeError):
 danger_signs = data.get("signes_generaux_danger_oms", [])
 symptomes = data.get("symptomes_courants", [])
 centres = data.get("centres_sante_ziguinchor", [])
+centres_groupes = grouper_structures_sante(centres)
+
+
+def afficher_structures_ziguinchor():
+    st.markdown("### 🏥 Structures sanitaires référencées à Ziguinchor")
+    st.warning(
+        "Recherchez une structure capable de prendre en charge une urgence pédiatrique. "
+        "Ne retardez pas la recherche d'une aide médicale pour remplir ce formulaire."
+    )
+    for categorie, liste in centres_groupes.items():
+        if not liste:
+            continue
+        st.markdown(f"#### {categorie}")
+        for centre in liste:
+            with st.container(border=True):
+                st.markdown("**🏥 " + centre["nom"] + "**")
+                st.write("Type : " + centre["type"])
+                st.write("Localisation : " + centre["quartier"])
+                st.markdown(f"[📍 Ouvrir dans Google Maps (si connecté)]({centre['maps_url']})")
 
 
 # --------------------------------------------------
@@ -81,27 +106,26 @@ centres = data.get("centres_sante_ziguinchor", [])
 
 st.markdown(
     '<div class="main-title">🩺 MamaCare IA</div>',
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 
-st.subheader("Module 2 : Triage des symptômes")
+st.subheader("Triage des symptômes pédiatriques")
 
 st.markdown(
     '<div class="subtitle">'
-    'Assistant pédagogique d’orientation sanitaire '
+    'Assistant d’orientation sanitaire '
     'pour les enfants de 0 à 5 ans.'
     '</div>',
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 
 st.divider()
 
 st.info(
     "Ce module aide à reconnaître certains signes nécessitant "
-    "une consultation. Il ne réalise aucun diagnostic médical "
-    "et ne remplace pas un professionnel de santé."
+    "une consultation. Il ne réalise aucun diagnostic médical, "
+    "ne prescrit aucun médicament et ne remplace pas un professionnel de santé."
 )
-
 
 # --------------------------------------------------
 # FORMULAIRE
@@ -109,8 +133,15 @@ st.info(
 
 st.markdown(
     '<div class="section-title">👶 1. Informations sur l’enfant</div>',
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
+
+default_age = 6
+child_id = None
+if active_profile is not None:
+    child_id = active_profile["id"]
+    default_age = min(60, int(active_profile["age_info"]["mois"]))
+    st.caption(f"Âge pré-rempli depuis le profil actif : **{active_profile['pseudonyme']}** ({default_age} mois).")
 
 with st.form("formulaire_triage"):
 
@@ -121,8 +152,8 @@ with st.form("formulaire_triage"):
             "Âge de l'enfant (en mois)",
             min_value=0,
             max_value=60,
-            value=6,
-            step=1
+            value=default_age,
+            step=1,
         )
 
     with col2:
@@ -131,7 +162,7 @@ with st.form("formulaire_triage"):
             min_value=0,
             max_value=30,
             value=1,
-            step=1
+            step=1,
         )
 
     st.divider()
@@ -140,7 +171,7 @@ with st.form("formulaire_triage"):
         '<div class="section-title">'
         '🚨 2. Signes de danger'
         '</div>',
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
 
     st.warning(
@@ -154,7 +185,7 @@ with st.form("formulaire_triage"):
     for signe in danger_signs:
         if st.checkbox(
             signe["label_fr"] + " (" + signe.get("label_wo", "") + ")",
-            key="danger_" + signe["code"]
+            key="danger_" + signe["code"],
         ):
             dangers_coches.append(signe)
 
@@ -164,7 +195,7 @@ with st.form("formulaire_triage"):
         '<div class="section-title">'
         '🔍 3. Autres symptômes observés'
         '</div>',
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
 
     symptomes_coches = []
@@ -172,218 +203,118 @@ with st.form("formulaire_triage"):
     for symptome in symptomes:
         if st.checkbox(
             symptome["label_fr"],
-            key="symptome_" + symptome["code"]
+            key="symptome_" + symptome["code"],
         ):
             symptomes_coches.append(symptome)
 
     st.divider()
 
+    sauvegarder_histo = st.checkbox(
+        "Conserver cette évaluation dans l'historique local (facultatif)",
+        value=False,
+    )
+
     evaluation = st.form_submit_button(
         "🔎 ÉVALUER LES SYMPTÔMES"
     )
 
-
-
 # --------------------------------------------------
-# ANALYSE ET ORIENTATION
+# ANALYSE ET ORIENTATION (MOTEUR PRIORITAIRE PCIME)
 # --------------------------------------------------
 
 if evaluation:
-
     st.divider()
 
-    # Les quatre signes généraux de danger classiques
-    codes_danger_general = {
-        "incapable_boire_teter",
-        "vomit_tout",
-        "convulsions",
-        "lethargique_inconscient"
-    }
+    try:
+        resultat = evaluer_triage_pcime(age_mois, duree_jours, dangers_coches, symptomes_coches)
+    except ValueError as err:
+        st.error(str(err))
+        st.stop()
 
-    # Récupération des codes sélectionnés
-    codes_dangers = {
-        signe["code"] for signe in dangers_coches
-    }
+    niveau = resultat["niveau"]
 
-    codes_symptomes = {
-        symptome["code"] for symptome in symptomes_coches
-    }
+    if niveau == "AUCUN":
+        st.info(resultat["message"])
+    elif niveau == "ROUGE":
+        st.error(resultat["titre"])
+        st.write(resultat["message"])
 
-    # Identification des catégories de danger
-    signes_generaux = [
-        signe for signe in dangers_coches
-        if signe["code"] in codes_danger_general
-    ]
-
-    autres_signes_urgents = [
-        signe for signe in dangers_coches
-        if signe["code"] not in codes_danger_general
-    ]
-
-    # --------------------------------------------------
-    # CAS 1 : AUCUN SYMPTÔME SÉLECTIONNÉ
-    # --------------------------------------------------
-
-    if not dangers_coches and not symptomes_coches:
-
-        st.info(
-            "Aucun symptôme n'a été sélectionné. "
-            "L'application ne peut pas établir une orientation. "
-            "Cela ne signifie pas que l'enfant est en bonne santé."
-        )
-
-    # --------------------------------------------------
-    # CAS 2 : FIÈVRE CHEZ UN NOURRISSON DE MOINS DE 2 MOIS
-    # --------------------------------------------------
-
-    elif age_mois < 2 and "fievre_simple" in codes_symptomes:
-
-        st.error(
-            "🔴 ALERTE ROUGE — ÉVALUATION MÉDICALE URGENTE"
-        )
-
-        st.write(
-            "Une fièvre chez un nourrisson de moins de deux mois "
-            "nécessite une évaluation médicale immédiate."
-        )
-
-    # --------------------------------------------------
-    # CAS 3 : PRÉSENCE D'UN SIGNE GÉNÉRAL DE DANGER
-    # --------------------------------------------------
-
-    elif signes_generaux:
-
-        st.error(
-            "🔴 ALERTE ROUGE — SIGNE GÉNÉRAL DE DANGER"
-        )
-
-        st.write(
-            "Au moins un signe général de danger a été signalé. "
-            "Une évaluation médicale urgente est nécessaire."
-        )
-
-        st.markdown("### Signes généraux sélectionnés")
-
-        for signe in signes_generaux:
-            st.write("- " + signe["label_fr"])
-
-        if autres_signes_urgents:
-
-            st.markdown("### Autres signes urgents sélectionnés")
-
-            for signe in autres_signes_urgents:
+        if resultat["signes_generaux"]:
+            st.markdown("### Signes généraux de danger sélectionnés")
+            for signe in resultat["signes_generaux"]:
                 st.write("- " + signe["label_fr"])
 
-        st.markdown("### 🏥 Structures sanitaires référencées")
+        if resultat["autres_signes_urgents"]:
+            st.markdown("### Autres signes urgents sélectionnés")
+            for signe in resultat["autres_signes_urgents"]:
+                st.write("- " + signe["label_fr"])
 
-        st.warning(
-            "Recherchez une structure capable de prendre en charge "
-            "une urgence pédiatrique. Ne retardez pas la recherche "
-            "d'une aide médicale pour remplir ce formulaire."
-        )
+        afficher_structures_ziguinchor()
 
-        for centre in centres:
-
-            with st.container(border=True):
-                st.markdown("**🏥 " + centre["nom"] + "**")
-                st.write("Type : " + centre["type"])
-                st.write("Localisation : " + centre["quartier"])
-
-    # --------------------------------------------------
-    # CAS 4 : AUTRES SIGNES URGENTS
-    # --------------------------------------------------
-
-    elif autres_signes_urgents:
-
-        st.error(
-            "🔴 ALERTE ROUGE — AUTRE SIGNE NÉCESSITANT "
-            "UNE ÉVALUATION URGENTE"
-        )
-
-        st.write(
-            "Un signe nécessitant une évaluation urgente "
-            "a été sélectionné. Recherchez une aide médicale "
-            "sans attendre."
-        )
-
-        st.markdown("### Signes sélectionnés")
-
-        for signe in autres_signes_urgents:
-            st.write("- " + signe["label_fr"])
-
-        st.markdown("### 🏥 Structures sanitaires référencées")
-
-        for centre in centres:
-
-            with st.container(border=True):
-                st.markdown("**🏥 " + centre["nom"] + "**")
-                st.write("Type : " + centre["type"])
-                st.write("Localisation : " + centre["quartier"])
-
-    # --------------------------------------------------
-    # CAS 5 : SYMPTÔMES NÉCESSITANT UNE CONSULTATION
-    # --------------------------------------------------
-
-    elif any(
-        symptome.get("gravite") == "JAUNE"
-        for symptome in symptomes_coches
-    ):
-
-        st.warning(
-            "🟡 ALERTE JAUNE — AVIS MÉDICAL RECOMMANDÉ"
-        )
-
-        st.write(
-            "Les symptômes sélectionnés nécessitent une "
-            "évaluation adaptée par un professionnel de santé."
-        )
-
-        for symptome in symptomes_coches:
-
+    elif niveau == "JAUNE":
+        st.warning(resultat["titre"])
+        st.write(resultat["message"])
+        for symptome in resultat["symptomes_courants"]:
             st.markdown("#### " + symptome["label_fr"])
-
             st.write(symptome.get("conseil_fr", ""))
+        afficher_structures_ziguinchor()
 
-    # --------------------------------------------------
-    # CAS 6 : SYMPTÔMES CLASSÉS COMME LÉGERS
-    # --------------------------------------------------
-
-    elif symptomes_coches:
-
-        st.success(
-            "🟢 ZONE VERTE — AUCUN SIGNE URGENT "
-            "IDENTIFIÉ PAR LES ÉLÉMENTS SÉLECTIONNÉS"
-        )
-
-        st.write(
-            "Les symptômes sélectionnés sont classés comme légers "
-            "dans cette démonstration. Surveillez l'évolution "
-            "de l'enfant et demandez un avis médical si nécessaire."
-        )
-
-        for symptome in symptomes_coches:
+    else:
+        st.success(resultat["titre"])
+        st.write(resultat["message"])
+        for symptome in resultat["symptomes_courants"]:
             st.write("- " + symptome["label_fr"])
             st.write(symptome.get("conseil_fr", ""))
+
+    # Sauvegarde facultative dans l'historique SQLite
+    if sauvegarder_histo and niveau != "AUCUN":
+        signes_noms = [s["label_fr"] for s in dangers_coches] + [s["label_fr"] for s in symptomes_coches]
+        add_triage_record(
+            age_mois=int(age_mois),
+            duree_jours=int(duree_jours),
+            niveau_alerte=niveau,
+            signes=signes_noms,
+            resume=resultat["titre"],
+            child_id=child_id,
+        )
+        st.caption("✅ Évaluation enregistrée dans l'historique local.")
 
     # --------------------------------------------------
     # RÉSUMÉ DE L'ÉVALUATION
     # --------------------------------------------------
 
     st.divider()
-
     st.markdown("### 📋 Résumé de l'évaluation")
 
     col_age, col_duree = st.columns(2)
-
     with col_age:
         st.metric("Âge de l'enfant", str(age_mois) + " mois")
-
     with col_duree:
         st.metric("Durée de la maladie", str(duree_jours) + " jour(s)")
 
     st.caption(
-        "Résultat fourni à titre pédagogique. "
-        "Cette démonstration ne remplace pas une évaluation "
-        "médicale. Une absence de signe sélectionné ne garantit "
-        "pas l'absence de maladie."
+        "Résultat fourni à titre d'orientation uniquement. "
+        "Cet outil ne remplace pas une évaluation médicale. "
+        "Une absence de signe sélectionné ne garantit pas l'absence de maladie."
     )
+
+# --------------------------------------------------
+# HISTORIQUE FACULTATIF DES ÉVALUATIONS
+# --------------------------------------------------
+historique = get_triage_history(child_id=child_id)
+if historique:
+    st.divider()
+    with st.expander(f"🕒 Historique des évaluations enregistrées ({len(historique)})", expanded=False):
+        for rec in historique:
+            c1, c2 = st.columns([5, 1])
+            with c1:
+                st.write(
+                    f"**{rec['date_evaluation']}** — {rec['resume']} "
+                    f"(Âge : {rec['age_mois']} mois, Durée : {rec['duree_jours']} j)"
+                )
+                if rec["signes"]:
+                    st.caption("Signes : " + ", ".join(rec["signes"]))
+            with c2:
+                if st.button("🗑️", key=f"del_triage_{rec['id']}"):
+                    delete_triage_record(rec["id"])
+                    st.rerun()

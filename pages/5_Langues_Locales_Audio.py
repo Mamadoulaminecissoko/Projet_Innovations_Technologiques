@@ -94,7 +94,10 @@ for message in visible_messages:
 
         recording_path = AUDIO_DIRECTORY / f"{message_id}_{language_code}.mp3"
         if recording_path.is_file():
-            st.audio(str(recording_path), format="audio/mpeg")
+            try:
+                st.audio(recording_path.read_bytes(), format="audio/mpeg")
+            except OSError:
+                st.warning("Le fichier audio local n'a pas pu être lu.")
         elif language_code in supported_tts_languages:
             if st.button(
                 f"🔊 Écouter en {selected_language_name}",
