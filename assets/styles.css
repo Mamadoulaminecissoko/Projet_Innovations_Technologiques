@@ -134,18 +134,47 @@ section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p {
 }
 
 section[data-testid="stSidebar"] [data-testid="stExpander"] {
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: 12px !important;
-    margin-bottom: 0.45rem !important;
+    margin-bottom: 0.5rem !important;
 }
 
-section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
-section[data-testid="stSidebar"] input {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
     color: #FFFFFF !important;
-    border-color: rgba(255, 255, 255, 0.22) !important;
+    border-radius: 11px !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary p,
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary svg {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] textarea,
+section[data-testid="stSidebar"] [data-baseweb="input"] input,
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div * {
+    background-color: #FFFFFF !important;
+    color: #172B27 !important;
+    -webkit-text-fill-color: #172B27 !important;
+    caret-color: #0B4F43 !important;
+    border-color: #CFE6DC !important;
     border-radius: 10px !important;
+}
+
+section[data-testid="stSidebar"] [data-baseweb="input"] svg,
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] svg {
+    fill: #0B4F43 !important;
+    color: #0B4F43 !important;
+}
+
+section[data-testid="stSidebar"] input::placeholder {
+    color: #71817B !important;
+    -webkit-text-fill-color: #71817B !important;
 }
 
 section[data-testid="stSidebar"] .stButton > button {
