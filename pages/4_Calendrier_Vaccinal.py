@@ -23,82 +23,55 @@ st.set_page_config(
 
 active_profile = inject_premium_theme(active_page="vaccins")
 
-# -------------------------------------------------------------
-# TITRE ET EN-TÊTE DU MODULE
-# -------------------------------------------------------------
 render_page_header(
     "Carnet de Santé & Vaccination",
-    "Suivi personnalisé et gratuit du Programme Élargi de Vaccination (PEV) du Sénégal.",
+    "Suivi chronologique du Programme Élargi de Vaccination (PEV) du Sénégal.",
     "vaccins",
     active_profile,
 )
 
-# -------------------------------------------------------------
-# CHARGEMENT DES DONNÉES DU SÉNÉGAL
-# -------------------------------------------------------------
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "vaccins_pev_senegal.json")
-
-calendrier = []
-recommandation_cle = "La vaccination protège votre enfant. Elle est 100% gratuite dans tous les postes de santé du Sénégal."
 
 try:
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
         calendrier = data.get("calendrier", [])
-        recommandation_cle = data.get("recommandation_cle", recommandation_cle)
 except (FileNotFoundError, json.JSONDecodeError) as err:
     st.error(f"Impossible de charger le calendrier vaccinal officiel : {err}")
     st.stop()
 
-# -------------------------------------------------------------
-# PROFIL DE L'ENFANT (SYNCHRONISÉ AVEC SQLITE)
-# -------------------------------------------------------------
-st.markdown("### 👶 Profil de l'enfant")
-
+# --- Profil enfant synchronisé ---
 if active_profile is not None:
     child_id = active_profile["id"]
     prenom_enfant = active_profile["pseudonyme"]
     sexe_enfant = "Garçon" if active_profile["sexe"] == "garcon" else "Fille"
     date_naissance = date.fromisoformat(active_profile["date_naissance"])
-    st.caption("Profil synchronisé automatiquement depuis la barre latérale (sauvegarde persistante activée).")
 else:
     child_id = None
-    with st.container():
-        col1, col2, col3 = st.columns([2, 2, 2])
+    with st.container(border=True):
+        st.markdown('<div class="mc-step-title">Profil de l\'enfant</div>', unsafe_allow_html=True)
+        col1, col2, col3 = st.columns([2, 1.5, 2])
         with col1:
-            prenom_enfant = st.text_input("Prénom du bébé :", value="Moussa")
+            prenom_enfant = st.text_input("Prénom du bébé", value="Moussa")
         with col2:
-            sexe_enfant = st.selectbox("Sexe :", ["Garçon", "Fille"])
+            sexe_enfant = st.selectbox("Sexe", ["Garçon", "Fille"])
         with col3:
-            date_naissance = st.date_input(
-                "Date de naissance :",
-                value=date.today() - timedelta(days=75),
-                max_value=date.today(),
-            )
-    if st.button("💾 Enregistrer ce profil pour conserver les vaccins"):
-        try:
-            new_id = create_profile(prenom_enfant, sexe_enfant, date_naissance)
-            st.session_state["active_child_id"] = new_id
-            st.success("Profil enregistré ! Vos vaccinations seront désormais sauvegardées.")
-            st.rerun()
-        except ValueError as err:
-            st.error(str(err))
+            date_naissance = st.date_input("Date de naissance", value=date.today() - timedelta(days=75), max_value=date.today())
+        if st.button("Enregistrer ce profil pour sauvegarder les vaccins", type="primary"):
+            try:
+                new_id = create_profile(prenom_enfant, sexe_enfant, date_naissance)
+                st.session_state["active_child_id"] = new_id
+                st.success("Profil enregistré.")
+                st.rerun()
+            except ValueError as err:
+                st.error(str(err))
 
-# Calcul exact de l'âge
 try:
     age_info = calculer_age_enfant(date_naissance)
 except ValueError as err:
-    st.error(f"⚠️ {err}")
+    st.error(str(err))
     st.stop()
 
-st.info(
-    f"📌 **{prenom_enfant}** ({sexe_enfant}) est âgé(e) de : **{age_info['jours']} jours** "
-    f"(soit **{age_info['semaines']} semaines** / **{age_info['mois']} mois**)."
-)
-
-# -------------------------------------------------------------
-# RÉCUPÉRATION DES VACCINS ENREGISTRÉS (SQLITE OU SESSION)
-# -------------------------------------------------------------
 if child_id is not None:
     doses_enregistrees = get_vaccinations(child_id)
 else:
@@ -108,50 +81,88 @@ else:
 
 eval_pev = evaluer_calendrier_pev(date_naissance, calendrier, doses_enregistrees)
 
-# -------------------------------------------------------------
-# STATISTIQUES & COUVERTURE VACCINALE
-# -------------------------------------------------------------
-st.markdown("### 📊 Couverture vaccinale actuelle")
+# --- Tableau de bord résumé du carnet + Export PDF ---
+k1, k2, k3, k4 = st.columns([1.2, 1.2, 1.2, 1.6])
+k1.metric("Doses reçues", f"{eval_pev['doses_recues']} / {eval_pev['total_doses']}")
+k2.metric("Doses en retard", str(eval_pev["doses_en_retard"]))
+k3.metric("Doses à venir", str(eval_pev["doses_a_venir"]))
+with k4:
+    try:
+        pdf_bytes = generer_pdf_carnet_vaccinal(prenom_enfant, sexe_enfant, date_naissance, age_info, eval_pev)
+        st.write("")
+        st.download_button(
+            label="Exporter le Carnet (PDF)",
+            data=pdf_bytes,
+            file_name=f"Carnet_Vaccinal_MamaCare_{prenom_enfant}.pdf",
+            mime="application/pdf",
+            type="primary",
+            use_container_width=True,
+        )
+    except Exception as err:
+        st.error(f"Erreur PDF : {err}")
+
 st.progress(eval_pev["pourcentage"] / 100)
 st.caption(
-    f"**{eval_pev['doses_recues']} / {eval_pev['total_doses']} doses administrées ({eval_pev['pourcentage']}%)** "
-    f"• En retard : **{eval_pev['doses_en_retard']}** • À venir : **{eval_pev['doses_a_venir']}**"
+    f"Couverture actuelle : **{eval_pev['pourcentage']}%** • "
+    f"{prenom_enfant} ({sexe_enfant}, {age_info['mois']} mois / {age_info['jours']} jours)"
 )
 
-st.markdown("---")
+if eval_pev["etapes_en_retard"]:
+    st.markdown(
+        f'<div class="mc-alert-red">'
+        f'<h3>Rattrapage vaccinal recommandé ({eval_pev["doses_en_retard"]} dose(s) en retard)</h3>'
+        f'<p>Présentez-vous au poste de santé avec le carnet officiel : la vaccination est gratuite et on ne recommence jamais à zéro.</p>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+elif eval_pev["prochain_rdv"]:
+    step_p, date_p = eval_pev["prochain_rdv"]
+    jours_restants = max(0, (date_p - date.today()).days)
+    st.markdown(
+        f'<div class="mc-alert-green">'
+        f'<h3>Prochaine échéance : {step_p["etape"]}</h3>'
+        f'<p>Prévue le <strong>{date_p.strftime("%d/%m/%Y")}</strong> (dans {jours_restants} jour(s)).</p>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
-# -------------------------------------------------------------
-# CALENDRIER PEV DÉTAILLÉ (DATES RÉELLES + PERSISTANCE)
-# -------------------------------------------------------------
-st.markdown("### 📅 Calendrier Vaccinal Officiel (PEV Sénégal)")
-st.caption("Cochez les vaccins reçus et indiquez la date réelle d'administration (sauvegarde automatique) :")
+# --- Timeline chronologique PEV ---
+st.markdown('<div class="mc-section-title" style="margin:1.1rem 0 0.65rem 0;">Calendrier chronologique PEV Sénégal</div>', unsafe_allow_html=True)
 
 for etape in eval_pev["etapes"]:
     date_prevue = etape["date_prevue"]
     statut_etape = etape["statut"]
 
     if statut_etape == "RECUE":
-        badge = "🟢 VALIDÉ"
+        pill_html = '<span class="mc-status-pill mc-status-done">Reçue</span>'
+        label_prefix = "Validé"
     elif statut_etape == "EN_RETARD":
-        badge = "🔴 EN RETARD / DÛ MAINTENANT"
+        pill_html = '<span class="mc-status-pill mc-status-late">En retard</span>'
+        label_prefix = "En retard"
     else:
-        badge = "⏳ PROGRAMMÉ"
+        pill_html = '<span class="mc-status-pill mc-status-upcoming">À venir</span>'
+        label_prefix = "À venir"
 
     with st.expander(
-        f"{badge} — {etape['etape']} (Prévu le : {date_prevue.strftime('%d/%m/%Y')})",
+        f"{etape['etape']}  •  Échéance : {date_prevue.strftime('%d/%m/%Y')}  ({label_prefix})",
         expanded=(statut_etape == "EN_RETARD"),
     ):
-        st.write(f"**Âge recommandé :** {etape['age_cible_label']}")
-        st.write("**Vaccins de cette étape :**")
+        st.markdown(
+            f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">'
+            f'<span style="font-size:0.84rem;color:#71817B;">Âge recommandé : <strong>{etape["age_cible_label"]}</strong></span>'
+            f'{pill_html}'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
 
         for dose in etape["doses"]:
             cle_vaccin = dose["cle"]
             est_fait = dose["statut"] == "RECUE"
-            col_chk, col_dt = st.columns([3, 2])
+            col_chk, col_dt = st.columns([3.2, 1.8])
 
             with col_chk:
                 check = st.checkbox(
-                    f"**{dose['nom']}** — Protège contre : *{dose['protection']}*",
+                    f"**{dose['nom']}** — {dose['protection']}",
                     value=est_fait,
                     key=f"vax_chk_{child_id}_{cle_vaccin}",
                 )
@@ -165,7 +176,7 @@ for etape in eval_pev["etapes"]:
             with col_dt:
                 if check:
                     date_admin = st.date_input(
-                        "Date réelle :",
+                        "Date réelle",
                         value=default_admin_date,
                         min_value=date_naissance,
                         max_value=date.today(),
@@ -175,7 +186,6 @@ for etape in eval_pev["etapes"]:
                 else:
                     date_admin = None
 
-            # Persistance immédiate si changement d'état ou de date
             if check and (not est_fait or (date_admin and date_admin.isoformat() != dose.get("date_administration"))):
                 if child_id is not None:
                     upsert_vaccination(child_id, cle_vaccin, etape["etape"], dose["nom"], date_admin)
@@ -194,107 +204,49 @@ for etape in eval_pev["etapes"]:
                     st.session_state["vaccins_session_dict"].pop(cle_vaccin, None)
                 st.rerun()
 
-# -------------------------------------------------------------
-# EXPORT PDF IMPRIMABLE DU CARNET VACCINAL
-# -------------------------------------------------------------
-st.markdown("---")
-st.markdown("### 📄 Récapitulatif & Exportation du Carnet (PDF)")
-try:
-    pdf_bytes = generer_pdf_carnet_vaccinal(
-        prenom=prenom_enfant,
-        sexe=sexe_enfant,
-        date_naissance=date_naissance,
-        age_info=age_info,
-        eval_pev=eval_pev,
-    )
-    st.download_button(
-        label=f"📥 Télécharger le Carnet Vaccinal de {prenom_enfant} (PDF imprimable)",
-        data=pdf_bytes,
-        file_name=f"Carnet_Vaccinal_MamaCare_{prenom_enfant}.pdf",
-        mime="application/pdf",
-    )
-except Exception as err:
-    st.error(f"Erreur lors de la génération du PDF : {err}")
+# --- Rappels & Informations utiles ---
+st.write("")
+col_rem, col_faq = st.columns([1.3, 1.0], gap="large")
 
-# -------------------------------------------------------------
-# ALERTES & SIMULATEUR DE RAPPEL SMS / WHATSAPP
-# -------------------------------------------------------------
-st.markdown("---")
-st.markdown("### 🔔 Alertes et Rappels Automatiques")
+with col_rem:
+    with st.container(border=True):
+        st.markdown('<div class="mc-step-title">Aperçu de rappel personnalisé</div>', unsafe_allow_html=True)
+        c_l, c_c = st.columns(2)
+        with c_l:
+            langue_sms = st.selectbox("Langue", ["Français", "Wolof"], key="vax_sms_lang")
+        with c_c:
+            canal = st.selectbox("Canal", ["SMS", "WhatsApp", "Vocal"], key="vax_sms_canal")
 
-if eval_pev["etapes_en_retard"]:
-    st.error(
-        f"⚠️ **ATTENTION :** {len(eval_pev['etapes_en_retard'])} étape(s) vaccinale(s) accuse(nt) un retard "
-        f"({eval_pev['doses_en_retard']} dose(s)). Rendez-vous au poste de santé le plus proche avec le carnet de santé."
-    )
-elif eval_pev["prochain_rdv"]:
-    step_p, date_p = eval_pev["prochain_rdv"]
-    jours_restants = (date_p - date.today()).days
-    st.success(
-        f"✅ Prochaine séance : **{step_p['etape']}** prévue le **{date_p.strftime('%d/%m/%Y')}** "
-        f"(dans {max(0, jours_restants)} jours)."
-    )
-else:
-    st.success("🎉 Toutes les doses du calendrier PEV référencées dans ce carnet sont enregistrées.")
+        prochain_rdv = eval_pev["prochain_rdv"]
+        cible_etape = prochain_rdv[0]["etape"] if prochain_rdv else "Vaccination à jour"
+        cible_date = prochain_rdv[1].strftime("%d/%m/%Y") if prochain_rdv else "N/A"
 
-# Générateur de notification pour la mère
-st.markdown("#### 📲 Simuler un Rappel pour la maman")
-col_lang, col_canal = st.columns(2)
-with col_lang:
-    langue_sms = st.selectbox("Langue du rappel :", ["Français", "Wolof"])
-with col_canal:
-    canal = st.selectbox("Canal d'envoi :", ["SMS Classique", "Message WhatsApp", "Message Vocal"])
+        if langue_sms == "Français":
+            message_texte = (
+                f"Bonjour, rappel de santé pour {prenom_enfant} : le prochain vaccin ({cible_etape}) "
+                f"est prévu le {cible_date}. La vaccination est gratuite au poste de santé. Pensez au carnet."
+            )
+        else:
+            message_texte = (
+                f"Nanga def Yaay ! Rappel wér-gi-yaram ngir {prenom_enfant} : ñaqam bi war ({cible_etape}) "
+                f"mi ngi war a am ci bésu {cible_date}. Ñaq yi amul fey ci poste de santé bi."
+            )
 
-prochain_rdv = eval_pev["prochain_rdv"]
-cible_etape = prochain_rdv[0]["etape"] if prochain_rdv else "Vaccination à jour"
-cible_date = prochain_rdv[1].strftime("%d/%m/%Y") if prochain_rdv else "N/A"
+        st.text_area("Message préparé", value=message_texte, height=95, label_visibility="collapsed")
+        if st.button("Préparer le rappel", use_container_width=True):
+            st.success(f"Aperçu {canal} prêt à être transmis.")
 
-if langue_sms == "Français":
-    message_texte = (
-        f"Salam Mme ! Rappel de santé pour {prenom_enfant} : "
-        f"son prochain vaccin ({cible_etape}) est prévu pour le {cible_date}. "
-        f"La vaccination protège contre les maladies graves et est ENTIÈREMENT GRATUITE au poste de santé. "
-        f"N'oubliez pas d'apporter son carnet de santé."
-    )
-else:
-    message_texte = (
-        f"Nanga def Yaay ! Rappel wér-gi-yaram ngir {prenom_enfant} : "
-        f"ñaqam bi war ({cible_etape}) mi ngi war a am ci bésu {cible_date}. "
-        f"Ñaq yi amul benn fey ci poste de santé bi, te dafay aar sa doom ci feebar yu tar. "
-        f"Bul fatte yóbbaale carnet de santé bi."
-    )
-
-st.text_area("Aperçu du message généré automatiquement :", value=message_texte, height=110)
-
-if st.button("🚀 Déclencher la simulation d'envoi"):
-    st.success(f"Simulation enregistrée ({canal}) : aperçu prêt à être transmis.")
-    st.balloons()
-
-# -------------------------------------------------------------
-# FOIRE AUX QUESTIONS & CENTRES DE SANTÉ LOCAUX (ZIGUINCHOR)
-# -------------------------------------------------------------
-st.markdown("---")
-st.markdown("### 🏥 Bon à savoir pour les mamans")
-
-with st.expander("❓ Mon enfant a un peu de fièvre après le vaccin, que faire ?"):
-    st.write("""
-    Une légère fièvre ou une petite douleur à l'endroit de la piqûre est une réaction normale qui prouve que le corps fabrique ses défenses.
-    - Déshabillez un peu le bébé.
-    - Donnez-lui le sein souvent.
-    - Si la fièvre dépasse 38,5°C ou dure plus de 48h, demandez conseil à la sage-femme du poste de santé.
-    """)
-
-with st.expander("❓ Où faire vacciner mon enfant à Ziguinchor ?"):
-    st.write("""
-    La vaccination est disponible **gratuitement** dans tous les centres publics :
-    - **Centre de Santé de Silence** (Ziguinchor Ville)
-    - **Poste de santé de Néma**
-    - **Poste de santé de Lyndiane**
-    - **Poste de santé de Kandé**
-    - **Hôpital de la Paix de Ziguinchor** (Service de Pédiatrie)
-    """)
-
-st.caption(
-    "Note PEV Sénégal : ce calendrier reprend les principales étapes du PEV (naissance à 15 mois). "
-    "Vérifiez toujours les campagnes complémentaires (ex. vitamine A, déparasitage, rappels locaux) sur le carnet officiel."
-)
+with col_faq:
+    with st.container(border=True):
+        st.markdown('<div class="mc-step-title">Bon à savoir</div>', unsafe_allow_html=True)
+        with st.expander("Fièvre légère après un vaccin"):
+            st.write(
+                "Une légère fièvre ou une sensibilité locale est fréquente. Découvrez légèrement le bébé, "
+                "poursuivez l'allaitement et consultez si la fièvre dépasse 38,5 °C ou dure plus de 48h."
+            )
+        with st.expander("Vaccination gratuite à Ziguinchor"):
+            st.write(
+                "Disponible gratuitement dans les postes et centres de santé publics : "
+                "Centre de Santé Silence, Postes de Néma, Lyndiane, Kandé, et Hôpital de la Paix."
+            )
+        st.caption("Vérifiez toujours les campagnes complémentaires sur le carnet de santé officiel.")

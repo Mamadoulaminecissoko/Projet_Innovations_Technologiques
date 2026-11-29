@@ -23,7 +23,6 @@ DATA_PATH = PROJECT_ROOT / "data" / "base_connaissances_ia.json"
 LOCALES_PATH = PROJECT_ROOT / "data" / "langues_locales.json"
 AUDIO_DIR = PROJECT_ROOT / "assets" / "audio"
 
-# Correspondance entre les FAQ du chatbot et les messages édités + enregistrés en audio
 FAQ_TO_AUDIO_ID = {
     "faq_1": "allaitement_exclusif",
     "faq_2": "danger_urgence",
@@ -46,7 +45,6 @@ def load_faq_data() -> list:
 
 @st.cache_data
 def load_edited_messages() -> dict:
-    """Charge les textes officiels édités (qui correspondent mot pour mot aux 16 audios)."""
     try:
         if LOCALES_PATH.is_file():
             with LOCALES_PATH.open("r", encoding="utf-8") as f:
@@ -89,11 +87,9 @@ def find_best_faq(query: str, items: list) -> dict | None:
 
 
 def resolve_message_for_language(msg: dict, lang_key: str, faq_by_id: dict, edited_msgs: dict) -> tuple[str, bytes | None]:
-    """Résout dynamiquement le texte ET l'audio d'une réponse selon la langue active."""
     msg_type = msg.get("msg_type", "fallback")
     ref_id = msg.get("ref_id")
 
-    # 1. Message édité directement (ex: bienvenue, danger_urgence)
     if msg_type == "edited" and ref_id in edited_msgs:
         edited_obj = edited_msgs[ref_id]
         text = edited_obj.get(lang_key) or edited_obj.get("fr", "")
@@ -101,7 +97,6 @@ def resolve_message_for_language(msg: dict, lang_key: str, faq_by_id: dict, edit
         audio_bytes = audio_file.read_bytes() if audio_file.is_file() else None
         return text, audio_bytes
 
-    # 2. Message lié à une FAQ
     if msg_type == "faq" and ref_id in faq_by_id:
         faq_item = faq_by_id[ref_id]
         audio_id = FAQ_TO_AUDIO_ID.get(ref_id)
@@ -116,13 +111,11 @@ def resolve_message_for_language(msg: dict, lang_key: str, faq_by_id: dict, edit
         audio_bytes = generate_fr_tts(text) if lang_key == "fr" else None
         return text, audio_bytes
 
-    # 3. Réponse générée par Gemini (si activé et configuré)
     if msg_type == "gemini" and msg.get("content"):
         text = msg["content"]
         audio_bytes = generate_fr_tts(text) if lang_key == "fr" else None
         return text, audio_bytes
 
-    # 4. Message de secours (fallback strict anti-hallucination)
     fallback_texts = {
         "fr": (
             "Je n'ai pas trouvé de réponse médicale validée pour cette question précise dans ma base OMS. "
@@ -148,7 +141,6 @@ def resolve_message_for_language(msg: dict, lang_key: str, faq_by_id: dict, edit
 def build_assistant_entry(user_text: str, lang_name: str, faq_items: list) -> dict:
     clean_lower = user_text.lower().strip()
 
-    # PRIORITÉ ABSOLUE : Détection d'un signe d'urgence vitale dans la question
     if detecter_urgence_texte(user_text):
         return {
             "role": "assistant",
@@ -158,7 +150,6 @@ def build_assistant_entry(user_text: str, lang_name: str, faq_items: list) -> di
             "source": "Alerte Sécurité OMS/PCIME — Orientation d'urgence immédiate",
         }
 
-    # Salutation simple
     if any(word in clean_lower for word in GREETING_KEYWORDS) and len(clean_lower.split()) <= 4:
         return {
             "role": "assistant",
@@ -168,7 +159,6 @@ def build_assistant_entry(user_text: str, lang_name: str, faq_items: list) -> di
             "source": "MamaCare IA — Accueil multilingue",
         }
 
-    # Recherche dans la base de connaissances validée locale
     matched = find_best_faq(user_text, faq_items)
     if matched:
         source = matched.get("source", {})
@@ -185,7 +175,6 @@ def build_assistant_entry(user_text: str, lang_name: str, faq_items: list) -> di
             "source": source_text,
         }
 
-    # Secours IA Gemini (uniquement si GEMINI_API_KEY est configurée, sans PII enfant)
     gemini_reply, gemini_err = ask_gemini_safe(user_text, lang_name, faq_items)
     if gemini_reply:
         return {
@@ -222,7 +211,6 @@ faq_data = load_faq_data()
 faq_by_id = {item["id"]: item for item in faq_data}
 edited_messages = load_edited_messages()
 
-# --- Initialisation de la session ---
 if "chat_history" not in st.session_state or (
     st.session_state["chat_history"] and "msg_type" not in st.session_state["chat_history"][0]
 ):
@@ -250,131 +238,133 @@ render_page_header(
     active_profile,
 )
 
-st.warning(
-    "Cadre éthique OMS : cette assistante informe et oriente uniquement à partir de sources validées. "
-    "Elle ne pose aucun diagnostic médical et ne prescrit aucun médicament."
+st.markdown(
+    '<div class="mc-ethic-strip">'
+    '<strong>Cadre éthique OMS :</strong> cette assistante informe et oriente uniquement à partir de sources validées. '
+    'Elle ne pose aucun diagnostic médical et ne prescrit aucun médicament.'
+    '</div>',
+    unsafe_allow_html=True,
 )
 
-# Barre de réglages : Langue + Effacer conversation
-col_lang, col_reset = st.columns([3, 1])
-with col_lang:
-    lang_options = ["Français", "Wolof", "Pulaar", "Sérère"]
-    default_lang_idx = lang_options.index(st.session_state.get("global_lang", "Français"))
-    langue = st.selectbox(
-        "Langue de réponse :",
-        lang_options,
-        index=default_lang_idx,
-    )
-    st.session_state["global_lang"] = langue
-lang_map = {"Français": "fr", "Wolof": "wo", "Pulaar": "pu", "Sérère": "sr"}
-lang_key = lang_map[langue]
+# --- Layout principal : Grande zone de conversation à gauche + Panneau outils discret à droite ---
+col_main, col_tools = st.columns([2.35, 1.05], gap="large")
 
-with col_reset:
-    st.write("")
-    st.write("")
-    if st.button("🗑️ Nouvelle discussion", use_container_width=True):
-        st.session_state["chat_history"] = st.session_state["chat_history"][:1]
-        st.session_state["voice_draft"] = ""
-        st.session_state["last_audio_hash"] = None
-        st.session_state["audio_widget_key"] += 1
-        st.rerun()
+with col_tools:
+    with st.container(border=True):
+        st.markdown('<div class="mc-step-title">Paramètres de discussion</div>', unsafe_allow_html=True)
+        lang_options = ["Français", "Wolof", "Pulaar", "Sérère"]
+        default_lang_idx = lang_options.index(st.session_state.get("global_lang", "Français"))
+        langue = st.selectbox("Langue de réponse", lang_options, index=default_lang_idx)
+        st.session_state["global_lang"] = langue
+        lang_map = {"Français": "fr", "Wolof": "wo", "Pulaar": "pu", "Sérère": "sr"}
+        lang_key = lang_map[langue]
 
-# --- Questions rapides ---
-if faq_data:
-    st.markdown("**💡 Questions rapides :**")
-    quick_cols = st.columns(min(len(faq_data), 3))
-    for idx, item in enumerate(faq_data):
-        with quick_cols[idx % 3]:
-            label = item["question_fr"]
-            short_label = label if len(label) <= 46 else label[:43] + "..."
-            if st.button(short_label, key=f"quick_{item['id']}", use_container_width=True):
-                submit_question(label, langue, faq_data)
-                st.rerun()
+        if st.button("Nouvelle discussion", use_container_width=True):
+            st.session_state["chat_history"] = st.session_state["chat_history"][:1]
+            st.session_state["voice_draft"] = ""
+            st.session_state["last_audio_hash"] = None
+            st.session_state["audio_widget_key"] += 1
+            st.rerun()
 
-st.divider()
-
-# --- Zone d'enregistrement vocal avec prévisualisation et validation ---
-with st.container(border=True):
-    st.markdown("#### 🎙️ Poser une question à la voix")
-    st.caption("Parlez en français dans le micro : votre question sera transcrite pour vérification, et l'assistante vous répondra dans la langue choisie ci-dessus.")
-    audio_question = st.audio_input(
-        "Cliquez sur le micro pour enregistrer votre question en français, puis stoppez :",
-        key=f"voice_recorder_{st.session_state['audio_widget_key']}",
-    )
-
-    if audio_question is not None:
-        audio_bytes = audio_question.getvalue()
-        audio_hash = hashlib.md5(audio_bytes).hexdigest()
-
-        if audio_hash != st.session_state["last_audio_hash"]:
-            st.session_state["last_audio_hash"] = audio_hash
-            with st.spinner("Transcription de votre message vocal en cours..."):
-                try:
-                    import speech_recognition as sr_audio
-
-                    recognizer = sr_audio.Recognizer()
-                    with sr_audio.AudioFile(BytesIO(audio_bytes)) as source:
-                        audio_data = recognizer.record(source)
-                    transcribed_text = recognizer.recognize_google(audio_data, language="fr-FR")
-                    st.session_state["voice_draft"] = transcribed_text
-                except ImportError:
-                    st.error("La bibliothèque `SpeechRecognition` n'est pas installée.")
-                except sr_audio.UnknownValueError:
-                    st.warning("La voix n'a pas été reconnue clairement. Réessayez plus près du micro ou écrivez votre question.")
-                except sr_audio.RequestError:
-                    st.warning("Service de transcription vocale indisponible (vérifiez votre connexion Internet). Utilisez la saisie texte.")
-                except Exception as err:
-                    st.warning(f"Impossible de traiter l'enregistrement audio ({err}). Utilisez la saisie texte ci-dessous.")
-
-    if st.session_state["voice_draft"]:
-        st.info("📝 **Vérifiez votre message transcrit** (vous pouvez le corriger avant d'envoyer ou l'annuler) :")
-        edited_draft = st.text_area(
-            "Texte transcrit :",
-            value=st.session_state["voice_draft"],
-            height=80,
-            key="voice_draft_editor",
+    with st.container(border=True):
+        st.markdown('<div class="mc-step-title">Saisie vocale</div>', unsafe_allow_html=True)
+        st.caption("Parlez en français : vérifiez la transcription avant d'envoyer. La réponse s'affiche dans la langue sélectionnée.")
+        audio_question = st.audio_input(
+            "Enregistrer une question vocale",
+            key=f"voice_recorder_{st.session_state['audio_widget_key']}",
             label_visibility="collapsed",
         )
-        btn_send, btn_cancel = st.columns(2)
-        with btn_send:
-            if st.button("✅ Valider et envoyer", type="primary", use_container_width=True):
-                submit_question(edited_draft, langue, faq_data)
-                st.session_state["voice_draft"] = ""
-                st.session_state["last_audio_hash"] = None
-                st.session_state["audio_widget_key"] += 1
-                st.rerun()
-        with btn_cancel:
-            if st.button("❌ Annuler (ne pas envoyer)", use_container_width=True):
-                st.session_state["voice_draft"] = ""
-                st.session_state["last_audio_hash"] = None
-                st.session_state["audio_widget_key"] += 1
-                st.rerun()
 
-# --- Affichage dynamique de l'historique dans la langue sélectionnée ---
-st.markdown(f"### 💭 Conversation ({langue})")
-for idx, msg in enumerate(st.session_state["chat_history"]):
-    with st.chat_message(msg["role"]):
-        if msg["role"] == "assistant":
-            text_display, audio_bytes = resolve_message_for_language(msg, lang_key, faq_by_id, edited_messages)
-            orientation = msg.get("orientation", "information")
+        if audio_question is not None:
+            audio_bytes = audio_question.getvalue()
+            audio_hash = hashlib.md5(audio_bytes).hexdigest()
 
-            if orientation == "urgence_si_signes_alerte":
-                st.error(text_display)
-            elif orientation == "consultation":
-                st.info(text_display)
+            if audio_hash != st.session_state["last_audio_hash"]:
+                st.session_state["last_audio_hash"] = audio_hash
+                with st.spinner("Transcription en cours..."):
+                    try:
+                        import speech_recognition as sr_audio
+
+                        recognizer = sr_audio.Recognizer()
+                        with sr_audio.AudioFile(BytesIO(audio_bytes)) as source:
+                            audio_data = recognizer.record(source)
+                        transcribed_text = recognizer.recognize_google(audio_data, language="fr-FR")
+                        st.session_state["voice_draft"] = transcribed_text
+                    except ImportError:
+                        st.error("La bibliothèque `SpeechRecognition` n'est pas installée.")
+                    except sr_audio.UnknownValueError:
+                        st.warning("Voix non reconnue clairement. Réessayez plus près du micro.")
+                    except sr_audio.RequestError:
+                        st.warning("Service de transcription indisponible hors-ligne.")
+                    except Exception as err:
+                        st.warning(f"Impossible de traiter l'audio ({err}).")
+
+        if st.session_state["voice_draft"]:
+            st.caption("Vérifiez ou modifiez votre message avant envoi :")
+            edited_draft = st.text_area(
+                "Texte transcrit",
+                value=st.session_state["voice_draft"],
+                height=78,
+                key="voice_draft_editor",
+                label_visibility="collapsed",
+            )
+            c_ok, c_no = st.columns(2)
+            with c_ok:
+                if st.button("Envoyer", type="primary", use_container_width=True):
+                    submit_question(edited_draft, langue, faq_data)
+                    st.session_state["voice_draft"] = ""
+                    st.session_state["last_audio_hash"] = None
+                    st.session_state["audio_widget_key"] += 1
+                    st.rerun()
+            with c_no:
+                if st.button("Annuler", use_container_width=True):
+                    st.session_state["voice_draft"] = ""
+                    st.session_state["last_audio_hash"] = None
+                    st.session_state["audio_widget_key"] += 1
+                    st.rerun()
+
+    if faq_data:
+        with st.container(border=True):
+            st.markdown('<div class="mc-step-title">Questions fréquentes</div>', unsafe_allow_html=True)
+            for item in faq_data:
+                label = item["question_fr"]
+                short_label = label if len(label) <= 44 else label[:41] + "..."
+                if st.button(short_label, key=f"quick_{item['id']}", use_container_width=True):
+                    submit_question(label, langue, faq_data)
+                    st.rerun()
+
+with col_main:
+    st.markdown(
+        f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">'
+        f'<span class="mc-section-title">Conversation</span>'
+        f'<span class="mc-status-pill mc-status-tag">Langue active : {langue}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    for idx, msg in enumerate(st.session_state["chat_history"]):
+        with st.chat_message(msg["role"]):
+            if msg["role"] == "assistant":
+                text_display, audio_bytes = resolve_message_for_language(msg, lang_key, faq_by_id, edited_messages)
+                orientation = msg.get("orientation", "information")
+
+                if orientation == "urgence_si_signes_alerte":
+                    st.markdown(
+                        f'<div class="mc-alert-red"><h3>Orientation urgente</h3><p>{text_display}</p></div>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(f'<div class="mc-chat-ai-bubble">{text_display}</div>', unsafe_allow_html=True)
+
+                if msg.get("source"):
+                    st.caption(f"Source : {msg['source']}")
+
+                if audio_bytes:
+                    st.audio(audio_bytes, format="audio/mpeg")
             else:
-                st.markdown(text_display)
+                st.markdown(f'<div class="mc-chat-user-bubble">{msg["content"]}</div>', unsafe_allow_html=True)
 
-            if msg.get("source"):
-                st.caption(f"📚 Source : {msg['source']}")
-
-            if audio_bytes:
-                st.audio(audio_bytes, format="audio/mpeg")
-        else:
-            st.markdown(msg["content"])
-
-# --- Saisie texte classique en bas ---
-typed_question = st.chat_input("Ou écrivez votre question ici...")
-if typed_question:
-    submit_question(typed_question, langue, faq_data)
-    st.rerun()
+    typed_question = st.chat_input("Écrivez votre question sur la santé de votre enfant...")
+    if typed_question:
+        submit_question(typed_question, langue, faq_data)
+        st.rerun()

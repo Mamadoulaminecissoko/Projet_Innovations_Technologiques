@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
 :root {
     --mc-primary: #0B4F43;
@@ -9,16 +9,28 @@
     --mc-text: #172B27;
     --mc-muted: #71817B;
     --mc-accent: #E9B96E;
-    --mc-border: #E4EDE8;
+    --mc-border: #E2ECE7;
+    --mc-red: #C81E1E;
+    --mc-red-bg: #FEF2F2;
+    --mc-red-border: #FECACA;
+    --mc-amber: #B45309;
+    --mc-amber-bg: #FFFBEB;
+    --mc-amber-border: #FDE68A;
+    --mc-green-bg: #ECFDF5;
+    --mc-green-border: #A7F3D0;
     --mc-shadow-sm: 0 2px 10px rgba(11, 79, 67, 0.04);
     --mc-shadow-md: 0 8px 24px rgba(11, 79, 67, 0.07);
 }
 
 /* Global Typography & Canvas */
 html, body, [class*="css"], .stApp {
-    font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     color: var(--mc-text);
     background-color: var(--mc-bg);
+}
+
+h1, h2, h3, h4, .mc-hero-greeting, .mc-page-title, .mc-section-title, .mc-sidebar-brand-title {
+    font-family: 'Manrope', 'Inter', sans-serif !important;
 }
 
 /* Hide Streamlit default chrome & multipage nav */
@@ -33,14 +45,14 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    padding-top: 1.4rem !important;
-    padding-bottom: 2.5rem !important;
+    padding-top: 1.35rem !important;
+    padding-bottom: 3rem !important;
     max-width: 1180px !important;
-    animation: mcFadeIn 0.32s ease-out;
+    animation: mcFadeIn 0.28s ease-out;
 }
 
 @keyframes mcFadeIn {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(5px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
@@ -53,9 +65,9 @@ section[data-testid="stSidebar"] {
 }
 
 section[data-testid="stSidebar"] > div:first-child {
-    padding-top: 1.25rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-top: 1.15rem !important;
+    padding-left: 0.95rem !important;
+    padding-right: 0.95rem !important;
 }
 
 section[data-testid="stSidebar"] * {
@@ -64,18 +76,17 @@ section[data-testid="stSidebar"] * {
 
 section[data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.14) !important;
-    margin: 0.9rem 0 !important;
+    margin: 0.85rem 0 !important;
 }
 
-/* Sidebar logo block */
 .mc-sidebar-brand {
     text-align: center;
-    padding: 0.4rem 0.25rem 0.9rem 0.25rem;
+    padding: 0.35rem 0.2rem 0.85rem 0.2rem;
 }
 
 .mc-sidebar-brand-title {
-    font-size: 1.3rem;
-    font-weight: 700;
+    font-size: 1.28rem;
+    font-weight: 800;
     color: #FFFFFF !important;
     letter-spacing: -0.02em;
     margin-top: 0.35rem;
@@ -83,16 +94,15 @@ section[data-testid="stSidebar"] hr {
 }
 
 .mc-sidebar-brand-sub {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: rgba(234, 245, 240, 0.78) !important;
     font-style: italic;
 }
 
-/* Sidebar nav links (st.page_link) */
 section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] {
     border-radius: 12px !important;
-    padding: 0.55rem 0.85rem !important;
-    margin-bottom: 0.22rem !important;
+    padding: 0.52rem 0.85rem !important;
+    margin-bottom: 0.2rem !important;
     transition: background-color 0.18s ease, transform 0.15s ease !important;
     background-color: transparent !important;
     border: 1px solid transparent !important;
@@ -104,12 +114,11 @@ section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover {
 }
 
 section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p {
-    font-size: 0.9rem !important;
+    font-size: 0.88rem !important;
     font-weight: 500 !important;
     color: #E8F4EF !important;
 }
 
-/* Active nav item marker */
 .mc-nav-active a[data-testid="stPageLink-NavLink"] {
     background-color: #FFFFFF !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
@@ -121,12 +130,11 @@ section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p {
     font-weight: 700 !important;
 }
 
-/* Sidebar inputs & expanders */
 section[data-testid="stSidebar"] [data-testid="stExpander"] {
     background-color: rgba(255, 255, 255, 0.06) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 12px !important;
-    margin-bottom: 0.5rem !important;
+    margin-bottom: 0.45rem !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
@@ -142,7 +150,7 @@ section[data-testid="stSidebar"] .stButton > button {
     color: #FFFFFF !important;
     border: 1px solid rgba(255, 255, 255, 0.24) !important;
     border-radius: 10px !important;
-    font-size: 0.84rem !important;
+    font-size: 0.82rem !important;
     padding: 0.35rem 0.75rem !important;
 }
 
@@ -152,8 +160,8 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 
 .mc-mission-card {
-    margin-top: 0.9rem;
-    padding: 0.85rem 0.9rem;
+    margin-top: 0.85rem;
+    padding: 0.8rem 0.85rem;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(233, 185, 110, 0.32);
@@ -162,23 +170,14 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 
 .mc-mission-card p {
     margin: 0.25rem 0 0 0 !important;
-    font-size: 0.78rem !important;
+    font-size: 0.76rem !important;
     color: #EAF5F0 !important;
     line-height: 1.4;
 }
 
 /* ============================================================
-   TOP BAR & HERO SECTION (HOME PAGE)
+   HOME PAGE: TOP BAR, HERO, SERVICE CARDS, DAILY TIP
    ============================================================ */
-.mc-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.4rem;
-    flex-wrap: wrap;
-}
-
 .mc-pill {
     display: inline-flex;
     align-items: center;
@@ -187,7 +186,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     border: 1px solid var(--mc-border);
     border-radius: 999px;
     padding: 0.42rem 0.95rem;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 500;
     color: var(--mc-text);
     box-shadow: var(--mc-shadow-sm);
@@ -200,7 +199,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background: var(--mc-white);
     border: 1px solid var(--mc-border);
     border-radius: 999px;
-    padding: 0.32rem 0.95rem 0.32rem 0.4rem;
+    padding: 0.3rem 0.95rem 0.3rem 0.38rem;
     box-shadow: var(--mc-shadow-sm);
 }
 
@@ -211,7 +210,7 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background: var(--mc-mint);
     color: var(--mc-primary);
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -219,31 +218,30 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 
 .mc-hero-greeting {
-    font-size: 2.65rem;
-    font-weight: 700;
+    font-size: 2.6rem;
+    font-weight: 800;
     color: var(--mc-primary);
     letter-spacing: -0.03em;
-    line-height: 1.12;
-    margin-bottom: 0.75rem;
+    line-height: 1.1;
+    margin-bottom: 0.7rem;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.55rem;
     flex-wrap: wrap;
 }
 
 .mc-hero-sub {
-    font-size: 1.22rem;
+    font-size: 1.2rem;
     font-weight: 400;
     color: #2B423D;
     line-height: 1.45;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.2rem;
     max-width: 460px;
 }
 
 .mc-gold-underline {
-    position: relative;
     display: inline-block;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--mc-primary);
     border-bottom: 3px solid var(--mc-accent);
     padding-bottom: 1px;
@@ -252,18 +250,17 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 .mc-hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.6rem;
     background: linear-gradient(135deg, #0B4F43 0%, #167D68 100%);
     color: #FFFFFF;
-    padding: 0.65rem 1.25rem;
+    padding: 0.62rem 1.2rem;
     border-radius: 999px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 500;
     box-shadow: 0 6px 18px rgba(11, 79, 67, 0.18);
 }
 
 .mc-hero-photo-wrap {
-    position: relative;
     border-radius: 28px 28px 28px 96px;
     overflow: hidden;
     background: linear-gradient(145deg, #EAF5F0 0%, #FFFFFF 100%);
@@ -278,18 +275,15 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     object-fit: cover;
 }
 
-/* ============================================================
-   SERVICE CARDS (MINIMALIST & AIRY)
-   ============================================================ */
 .mc-section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 1.5rem 0 0.9rem 0;
+    margin: 1.4rem 0 0.85rem 0;
 }
 
 .mc-section-title {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--mc-text);
     display: inline-flex;
@@ -302,11 +296,11 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background: var(--mc-white);
     border: 1px solid var(--mc-border);
     border-radius: 18px;
-    padding: 1.25rem 1rem 0.95rem 1rem;
+    padding: 1.2rem 0.95rem 0.9rem 0.95rem;
     text-align: center;
     box-shadow: var(--mc-shadow-sm);
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    min-height: 175px;
+    min-height: 172px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -319,62 +313,53 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     border-color: #C4DFD3;
 }
 
-.mc-service-card.tint-mint {
-    background: linear-gradient(180deg, #F4FAF7 0%, #FFFFFF 100%);
-}
-
-.mc-service-card.tint-warm {
-    background: linear-gradient(180deg, #FDF9F2 0%, #FFFFFF 100%);
-}
+.mc-service-card.tint-mint { background: linear-gradient(180deg, #F4FAF7 0%, #FFFFFF 100%); }
+.mc-service-card.tint-warm { background: linear-gradient(180deg, #FDF9F2 0%, #FFFFFF 100%); }
 
 .mc-service-icon {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border-radius: 14px;
     background: var(--mc-mint);
     color: var(--mc-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.6rem;
 }
 
 .mc-service-title {
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 700;
     color: var(--mc-text);
     line-height: 1.28;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.28rem;
 }
 
 .mc-service-desc {
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     color: var(--mc-muted);
     line-height: 1.35;
-    margin-bottom: 0.55rem;
 }
 
-/* ============================================================
-   DAILY TIP BANNER
-   ============================================================ */
 .mc-tip-bar {
     background: var(--mc-white);
     border: 1px solid var(--mc-border);
     border-radius: 18px;
-    padding: 1rem 1.25rem;
+    padding: 0.95rem 1.25rem;
     box-shadow: var(--mc-shadow-sm);
-    margin-top: 1.25rem;
+    margin-top: 1.2rem;
 }
 
 /* ============================================================
-   MODULE PAGE HEADER & SHARED COMPONENTS
+   SHARED MODULE HEADER, STEP CARDS, PILLS & CLINICAL ALERTS
    ============================================================ */
 .mc-page-header {
     background: var(--mc-white);
     border: 1px solid var(--mc-border);
     border-radius: 18px;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.25rem;
+    padding: 1.15rem 1.4rem;
+    margin-bottom: 1.2rem;
     box-shadow: var(--mc-shadow-sm);
     display: flex;
     align-items: center;
@@ -386,13 +371,13 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 .mc-page-header-left {
     display: flex;
     align-items: center;
-    gap: 0.95rem;
+    gap: 0.9rem;
 }
 
 .mc-page-icon-box {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
     background: var(--mc-mint);
     color: var(--mc-primary);
     display: inline-flex;
@@ -402,8 +387,8 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 
 .mc-page-title {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.45rem;
+    font-weight: 800;
     color: var(--mc-primary);
     letter-spacing: -0.02em;
     margin: 0;
@@ -411,19 +396,191 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 
 .mc-page-subtitle {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: var(--mc-muted);
-    margin: 0.2rem 0 0 0;
+    margin: 0.18rem 0 0 0;
 }
 
-/* Global Streamlit Buttons */
+.mc-ethic-strip {
+    background: var(--mc-mint);
+    border: 1px solid #D1E7DD;
+    border-left: 4px solid var(--mc-secondary);
+    border-radius: 12px;
+    padding: 0.72rem 1rem;
+    font-size: 0.84rem;
+    color: #173F37;
+    margin-bottom: 1rem;
+    line-height: 1.45;
+}
+
+.mc-card {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--mc-shadow-sm);
+    margin-bottom: 0.9rem;
+}
+
+.mc-step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--mc-primary);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+
+.mc-step-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--mc-primary);
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.65rem;
+}
+
+/* Clinical Safety Alerts (authoritative, unmistakable, clean) */
+.mc-alert-red {
+    background: var(--mc-red-bg);
+    border: 1.5px solid var(--mc-red-border);
+    border-left: 5px solid var(--mc-red);
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    margin: 0.9rem 0;
+}
+.mc-alert-red h3 { color: var(--mc-red) !important; margin: 0 0 0.4rem 0; font-size: 1.1rem; font-weight: 800; }
+.mc-alert-red p { color: #7F1D1D; margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+.mc-alert-amber {
+    background: var(--mc-amber-bg);
+    border: 1.5px solid var(--mc-amber-border);
+    border-left: 5px solid var(--mc-amber);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    margin: 0.9rem 0;
+}
+.mc-alert-amber h3 { color: var(--mc-amber) !important; margin: 0 0 0.35rem 0; font-size: 1.05rem; font-weight: 800; }
+.mc-alert-amber p { color: #78350F; margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+.mc-alert-green {
+    background: var(--mc-green-bg);
+    border: 1.5px solid var(--mc-green-border);
+    border-left: 5px solid var(--mc-secondary);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    margin: 0.9rem 0;
+}
+.mc-alert-green h3 { color: var(--mc-primary) !important; margin: 0 0 0.35rem 0; font-size: 1.05rem; font-weight: 800; }
+.mc-alert-green p { color: #14532D; margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+/* Status Badges (Vaccination Timeline & Audio Categories) */
+.mc-status-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.mc-status-done { background: #ECFDF5; color: #0B4F43; border: 1px solid #A7F3D0; }
+.mc-status-late { background: #FEF2F2; color: #C81E1E; border: 1px solid #FECACA; }
+.mc-status-upcoming { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+.mc-status-tag { background: var(--mc-mint); color: var(--mc-primary); border: 1px solid #CDE5DA; }
+
+/* Facility Directory Card */
+.mc-facility-card {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 14px;
+    padding: 0.95rem 1.15rem;
+    margin-bottom: 0.65rem;
+    box-shadow: var(--mc-shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.mc-facility-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    background: var(--mc-mint);
+    color: var(--mc-primary) !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    border: 1px solid #CFE6DC;
+}
+.mc-facility-link:hover {
+    background: var(--mc-primary);
+    color: #FFFFFF !important;
+}
+
+/* Chatbot Message Bubbles */
+.mc-chat-user-bubble {
+    background: var(--mc-mint);
+    border: 1px solid #D1E7DD;
+    border-radius: 16px 16px 4px 16px;
+    padding: 0.8rem 1.05rem;
+    color: var(--mc-text);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+.mc-chat-ai-bubble {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-left: 3.5px solid var(--mc-primary);
+    border-radius: 4px 16px 16px 16px;
+    padding: 0.9rem 1.1rem;
+    color: var(--mc-text);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    box-shadow: var(--mc-shadow-sm);
+}
+
+/* Audio Library Card */
+.mc-audio-card {
+    background: var(--mc-white);
+    border: 1px solid var(--mc-border);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem 0.9rem 1.25rem;
+    box-shadow: var(--mc-shadow-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 0.5rem;
+}
+.mc-audio-card:hover {
+    border-color: #C2DFD2;
+    box-shadow: var(--mc-shadow-md);
+}
+.mc-audio-transcript {
+    background: var(--mc-bg);
+    border: 1px solid var(--mc-border);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    color: #253B36;
+    line-height: 1.5;
+    margin: 0.65rem 0 0.75rem 0;
+}
+
+/* Global Streamlit Controls */
 .stButton > button,
 .stDownloadButton > button,
 .stFormSubmitButton > button {
     border-radius: 12px !important;
     font-weight: 600 !important;
-    font-size: 0.88rem !important;
-    padding: 0.52rem 1.05rem !important;
+    font-size: 0.86rem !important;
+    padding: 0.5rem 1rem !important;
     transition: all 0.18s ease !important;
     border: 1px solid var(--mc-border) !important;
 }
@@ -449,13 +606,12 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background-color: var(--mc-mint) !important;
 }
 
-/* Clean page links inside main content */
 .main a[data-testid="stPageLink-NavLink"] {
     justify-content: center !important;
     border-radius: 999px !important;
     background-color: var(--mc-mint) !important;
     border: 1px solid #D3E8DF !important;
-    padding: 0.35rem 0.75rem !important;
+    padding: 0.34rem 0.75rem !important;
     margin-top: 0.35rem !important;
     transition: all 0.18s ease !important;
 }
@@ -464,18 +620,13 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background-color: var(--mc-primary) !important;
     border-color: var(--mc-primary) !important;
 }
-
-.main a[data-testid="stPageLink-NavLink"]:hover p {
-    color: #FFFFFF !important;
-}
-
+.main a[data-testid="stPageLink-NavLink"]:hover p { color: #FFFFFF !important; }
 .main a[data-testid="stPageLink-NavLink"] p {
     font-size: 0.82rem !important;
     font-weight: 600 !important;
     color: var(--mc-primary) !important;
 }
 
-/* Containers, Tabs, Metrics, Expanders, Chat */
 [data-testid="stVerticalBlockBorderWrapper"] {
     background-color: var(--mc-white);
     border-color: var(--mc-border) !important;
@@ -487,20 +638,20 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     background-color: var(--mc-white);
     border: 1px solid var(--mc-border);
     border-radius: 14px;
-    padding: 0.85rem 1rem;
+    padding: 0.8rem 1rem;
     box-shadow: var(--mc-shadow-sm);
 }
 
 [data-testid="stMetricLabel"] p {
     color: var(--mc-muted) !important;
-    font-size: 0.8rem !important;
-    font-weight: 500 !important;
+    font-size: 0.79rem !important;
+    font-weight: 600 !important;
 }
 
 [data-testid="stMetricValue"] {
     color: var(--mc-primary) !important;
-    font-size: 1.45rem !important;
-    font-weight: 700 !important;
+    font-size: 1.42rem !important;
+    font-weight: 800 !important;
 }
 
 [data-testid="stExpander"] {
@@ -508,18 +659,19 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     border: 1px solid var(--mc-border) !important;
     border-radius: 14px !important;
     box-shadow: var(--mc-shadow-sm);
+    margin-bottom: 0.55rem !important;
 }
 
 .stTabs [data-baseweb="tab-list"] {
-    gap: 0.4rem;
+    gap: 0.35rem;
     border-bottom: 1px solid var(--mc-border);
 }
 
 .stTabs [data-baseweb="tab"] {
     border-radius: 10px 10px 0 0;
-    padding: 0.55rem 1rem;
+    padding: 0.52rem 1rem;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: var(--mc-muted);
 }
 
@@ -529,15 +681,11 @@ section[data-testid="stSidebar"] .stButton > button:hover {
 }
 
 [data-testid="stChatMessage"] {
-    background-color: var(--mc-white);
-    border: 1px solid var(--mc-border);
-    border-radius: 16px;
-    padding: 0.9rem 1.1rem;
-    margin-bottom: 0.65rem;
-    box-shadow: var(--mc-shadow-sm);
+    background: transparent !important;
+    border: none !important;
+    padding: 0.25rem 0 !important;
 }
 
-/* Inputs & Textareas */
 .stTextInput input,
 .stTextArea textarea,
 .stNumberInput input,
@@ -553,35 +701,16 @@ section[data-testid="stSidebar"] .stButton > button:hover {
    ============================================================ */
 @media (max-width: 768px) {
     .block-container {
-        padding-top: 0.8rem !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
+        padding-top: 0.75rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
     }
 
-    .mc-hero-greeting {
-        font-size: 1.85rem !important;
-    }
-
-    .mc-hero-sub {
-        font-size: 1rem !important;
-    }
-
-    .mc-hero-photo-wrap {
-        border-radius: 20px 20px 20px 56px;
-        margin-top: 0.75rem;
-    }
-
-    .mc-service-card {
-        min-height: 140px;
-        padding: 1rem 0.85rem;
-    }
-
-    .mc-page-title {
-        font-size: 1.25rem !important;
-    }
-
-    .mc-topbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
+    .mc-hero-greeting { font-size: 1.8rem !important; }
+    .mc-hero-sub { font-size: 0.98rem !important; }
+    .mc-hero-photo-wrap { border-radius: 20px 20px 20px 52px; margin-top: 0.7rem; }
+    .mc-service-card { min-height: 136px; padding: 0.95rem 0.85rem; }
+    .mc-page-header { padding: 0.95rem 1rem; }
+    .mc-page-title { font-size: 1.2rem !important; }
+    .mc-facility-card { flex-direction: column; align-items: flex-start; }
 }
