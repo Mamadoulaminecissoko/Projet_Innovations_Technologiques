@@ -7,15 +7,23 @@ from gtts import gTTS
 from gtts.lang import tts_langs
 from gtts.tts import gTTSError
 
+from utils.ui_theme import inject_premium_theme, render_page_header
+
 
 st.set_page_config(
-    page_title="5. Langues locales & audio - MamaCare",
-    page_icon="🔊",
+    page_title="Conseils Vocaux — MamaCare IA",
+    page_icon="🌿",
     layout="wide",
 )
 
-st.title("🔊 Conseils Vocaux en Langues Nationales")
-st.caption("Accessibilité audio et écrite en Français, Wolof, Pulaar et Sérère")
+active_profile = inject_premium_theme(active_page="audio")
+
+render_page_header(
+    "Conseils Vocaux en Langues Nationales",
+    "Bibliothèque audio hors-ligne en Français, Wolof, Pulaar et Sérère.",
+    "audio",
+    active_profile,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "data" / "langues_locales.json"
@@ -54,11 +62,15 @@ if data.get("avertissement_medical"):
     st.warning(data["avertissement_medical"])
 
 language_names = [language["nom"] for language in languages]
+default_audio_lang = st.session_state.get("global_lang", language_names[0])
+default_audio_idx = language_names.index(default_audio_lang) if default_audio_lang in language_names else 0
 selected_language_name = st.radio(
-    "🗣️ Choisissez votre langue :",
+    "Choisissez votre langue :",
     language_names,
+    index=default_audio_idx,
     horizontal=True,
 )
+st.session_state["global_lang"] = selected_language_name
 selected_language = next(
     language for language in languages
     if language["nom"] == selected_language_name

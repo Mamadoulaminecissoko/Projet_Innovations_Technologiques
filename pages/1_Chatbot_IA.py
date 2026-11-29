@@ -7,6 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 from utils.medical_logic import ask_gemini_safe, detecter_urgence_texte
+from utils.ui_theme import inject_premium_theme, render_page_header
 
 try:
     from gtts import gTTS
@@ -14,7 +15,8 @@ try:
 except ImportError:
     HAS_GTTS = False
 
-st.set_page_config(page_title="1. Chatbot IA - MamaCare", page_icon="💬", layout="wide")
+st.set_page_config(page_title="Assistant IA — MamaCare IA", page_icon="🌿", layout="wide")
+active_profile = inject_premium_theme(active_page="chatbot")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = PROJECT_ROOT / "data" / "base_connaissances_ia.json"
@@ -240,23 +242,30 @@ if "last_audio_hash" not in st.session_state:
 if "audio_widget_key" not in st.session_state:
     st.session_state["audio_widget_key"] = 0
 
-# --- En-tête ---
-st.title("💬 Assistant IA — Santé Maternelle & Pédiatrie")
-st.caption("Information et orientation médicale multilingue basée sur les recommandations de l'OMS")
+# --- En-tête minimaliste ---
+render_page_header(
+    "Assistant IA Multilingue",
+    "Information et orientation pédiatrique basées sur les directives officielles de l'OMS.",
+    "chat",
+    active_profile,
+)
 
 st.warning(
-    "⚠️ **Cadre Éthique Strict de l'OMS :** Cette IA informe et oriente uniquement à partir de sources validées. "
-    "Elle **ne pose aucun diagnostic médical** et ne **prescrit aucun médicament**."
+    "Cadre éthique OMS : cette assistante informe et oriente uniquement à partir de sources validées. "
+    "Elle ne pose aucun diagnostic médical et ne prescrit aucun médicament."
 )
 
 # Barre de réglages : Langue + Effacer conversation
 col_lang, col_reset = st.columns([3, 1])
 with col_lang:
+    lang_options = ["Français", "Wolof", "Pulaar", "Sérère"]
+    default_lang_idx = lang_options.index(st.session_state.get("global_lang", "Français"))
     langue = st.selectbox(
-        "🌐 Langue de réponse souhaitée :",
-        ["Français", "Wolof", "Pulaar", "Sérère"],
-        index=0,
+        "Langue de réponse :",
+        lang_options,
+        index=default_lang_idx,
     )
+    st.session_state["global_lang"] = langue
 lang_map = {"Français": "fr", "Wolof": "wo", "Pulaar": "pu", "Sérère": "sr"}
 lang_key = lang_map[langue]
 

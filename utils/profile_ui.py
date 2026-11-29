@@ -29,7 +29,7 @@ def render_sidebar_profile_selector() -> dict[str, Any] | None:
 
     with st.sidebar:
         st.divider()
-        st.markdown("**👶 Profil enfant (suivi enregistré)**")
+        st.markdown("**Profil enfant**")
 
         active_profile: dict[str, Any] | None = None
 
@@ -65,7 +65,7 @@ def render_sidebar_profile_selector() -> dict[str, Any] | None:
             st.caption("Aucun profil enregistré. Créez un profil pour sauvegarder vaccins et mesures.")
 
         # Création d'un nouveau profil
-        with st.expander("➕ Créer un profil enfant", expanded=False):
+        with st.expander("Créer un profil enfant", expanded=False):
             new_name = st.text_input("Prénom ou pseudonyme :", key="sb_new_name")
             new_sexe = st.selectbox("Sexe :", ["Fille", "Garçon"], key="sb_new_sexe")
             new_dob = st.date_input(
@@ -85,7 +85,7 @@ def render_sidebar_profile_selector() -> dict[str, Any] | None:
 
         # Modification / Suppression du profil actif
         if active_profile is not None:
-            with st.expander("✏️ Modifier / Supprimer ce profil", expanded=False):
+            with st.expander("Modifier / Supprimer", expanded=False):
                 edit_name = st.text_input(
                     "Prénom / pseudonyme :",
                     value=active_profile["pseudonyme"],

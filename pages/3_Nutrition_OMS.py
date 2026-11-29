@@ -14,26 +14,25 @@ from utils.database import (
 )
 from utils.medical_logic import calculer_seuils_oms, evaluer_statut_nutritionnel
 from utils.pdf_export import generer_pdf_fiche_nutrition
-from utils.profile_ui import render_sidebar_profile_selector
+from utils.ui_theme import inject_premium_theme, render_page_header
 
 st.set_page_config(
-    page_title="3. Nutrition OMS - MamaCare IA",
-    page_icon="🥣",
+    page_title="Nutrition & Croissance OMS — MamaCare IA",
+    page_icon="🌿",
     layout="wide",
 )
+
+active_profile = inject_premium_theme(active_page="nutrition")
 
 # -------------------------------------------------------------
 # TITRE & EN-TÊTE DU MODULE
 # -------------------------------------------------------------
-st.title("🥣 Nutrition Infantile & Croissance OMS (0 à 5 ans)")
-st.caption("Normes OMS & Valorisation des Produits Locaux du Sénégal")
-
-st.markdown("""
-Ce module permet aux mères et agents de santé de suivre la croissance pondérale de l'enfant selon les **courbes officielles de l'OMS (Poids/Âge)**, 
-de repérer précocement les signes d'alerte nutritionnelle et de guider la diversification alimentaire grâce aux **ressources agricoles locales de la Casamance et du Sénégal** (Mil, Niébé, Pâte d'arachide, Moringa, Bouye).
-""")
-
-active_profile = render_sidebar_profile_selector()
+render_page_header(
+    "Nutrition & Croissance OMS",
+    "Suivi pondéral (0 à 5 ans) et valorisation des aliments locaux du Sénégal.",
+    "nutrition",
+    active_profile,
+)
 
 # -------------------------------------------------------------
 # CHARGEMENT DES DONNÉES NUTRITIONNELLES
@@ -153,45 +152,52 @@ with tab1:
     # Graphique Courbe de Croissance OMS (+ trajectoire historique si plusieurs mesures)
     st.markdown("#### 📉 Courbe de Croissance Poids / Âge OMS (0 à 60 mois)")
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#F8FAF8")
     ages = seuils["ages_courbe"]
     sd3neg = seuils["sd3neg_courbe"]
     sd2neg = seuils["sd2neg_courbe"]
     med = seuils["mediane_courbe"]
     sd2pos = seuils["sd2pos_courbe"]
 
-    ax.fill_between(ages, sd2neg, sd2pos, color="#c8e6c9", alpha=0.6, label="Zone Verte : Zone de référence OMS (-2SD à +2SD)")
-    ax.fill_between(ages, sd3neg, sd2neg, color="#fff9c4", alpha=0.8, label="Zone Jaune : Alerte modérée (-3SD à -2SD)")
-    ax.fill_between(ages, 0, sd3neg, color="#ffcdd2", alpha=0.6, label="Zone Rouge : Alerte sévère (<-3SD)")
+    ax.fill_between(ages, sd2neg, sd2pos, color="#EAF5F0", alpha=0.9, label="Zone de référence OMS (-2SD à +2SD)")
+    ax.fill_between(ages, sd3neg, sd2neg, color="#FEF3C7", alpha=0.75, label="Alerte modérée (-3SD à -2SD)")
+    ax.fill_between(ages, 0, sd3neg, color="#FEE2E2", alpha=0.65, label="Alerte sévère (<-3SD)")
 
-    ax.plot(ages, med, color="#2e7d32", linewidth=2.2, linestyle="-", label="Médiane OMS (Référence)")
-    ax.plot(ages, sd2neg, color="#fbc02d", linewidth=1.5, linestyle="--", label="Seuil -2 Écart-Type")
-    ax.plot(ages, sd3neg, color="#d32f2f", linewidth=1.5, linestyle="--", label="Seuil -3 Écart-Type")
+    ax.plot(ages, med, color="#0B4F43", linewidth=2.2, linestyle="-", label="Médiane OMS (Référence)")
+    ax.plot(ages, sd2neg, color="#D97706", linewidth=1.4, linestyle="--", label="Seuil -2 Écart-Type")
+    ax.plot(ages, sd3neg, color="#DC2626", linewidth=1.4, linestyle="--", label="Seuil -3 Écart-Type")
 
     if len(mesures_historique) >= 2:
         hist_ages = [m["age_mois"] for m in mesures_historique]
         hist_poids = [m["poids_kg"] for m in mesures_historique]
-        ax.plot(hist_ages, hist_poids, color="#0f766e", linewidth=2.0, marker="o", markersize=6, zorder=4, label=f"Évolution enregistrée ({len(mesures_historique)} mesures)")
+        ax.plot(hist_ages, hist_poids, color="#167D68", linewidth=2.2, marker="o", markersize=6, zorder=4, label=f"Évolution enregistrée ({len(mesures_historique)} mesures)")
 
-    point_color = "#d32f2f" if statut["code"] == "ROUGE" else ("#f57f17" if statut["code"] == "JAUNE" else ("#2e7d32" if statut["code"] == "VERT" else "#1976d2"))
-    ax.scatter([age_mois], [poids_actuel], color=point_color, s=160, zorder=5, edgecolor="black", linewidth=1.8, label=f"Mesure actuelle ({poids_actuel:.1f} kg)")
+    point_color = "#DC2626" if statut["code"] == "ROUGE" else ("#D97706" if statut["code"] == "JAUNE" else ("#0B4F43" if statut["code"] == "VERT" else "#2563EB"))
+    ax.scatter([age_mois], [poids_actuel], color=point_color, s=150, zorder=5, edgecolor="#FFFFFF", linewidth=2.2, label=f"Mesure actuelle ({poids_actuel:.1f} kg)")
 
     ax.annotate(
-        f"{nom_enfant}\n({poids_actuel:.1f} kg à {age_mois:.1f} mois)",
+        f"{nom_enfant} ({poids_actuel:.1f} kg)",
         xy=(age_mois, poids_actuel),
-        xytext=(min(age_mois + 1.5, 48), poids_actuel + 0.8),
-        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=point_color, lw=1.5),
-        arrowprops=dict(arrowstyle="->", connectionstyle="arc3,rad=0.2", color=point_color, lw=1.5),
+        xytext=(min(age_mois + 2.0, 46), poids_actuel + 1.0),
+        bbox=dict(boxstyle="round,pad=0.35", fc="#FFFFFF", ec=point_color, lw=1.3),
+        arrowprops=dict(arrowstyle="->", connectionstyle="arc3,rad=0.18", color=point_color, lw=1.3),
         fontweight="bold",
+        color="#172B27",
     )
 
-    ax.set_title(f"Courbe de Suivi de Croissance OMS — {sexe_label} (0 à 5 ans)", fontsize=13, fontweight="bold", pad=12)
-    ax.set_xlabel("Âge de l'enfant (en mois)", fontsize=10, fontweight="bold")
-    ax.set_ylabel("Poids (en kilogrammes)", fontsize=10, fontweight="bold")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.set_title(f"Courbe de Suivi Poids / Âge OMS — {sexe_label}", fontsize=12, fontweight="bold", color="#0B4F43", pad=12)
+    ax.set_xlabel("Âge de l'enfant (en mois)", fontsize=9.5, color="#172B27")
+    ax.set_ylabel("Poids (kg)", fontsize=9.5, color="#172B27")
     ax.set_xlim(0, 60)
     ax.set_ylim(0, max(26, float(poids_actuel + 3)))
-    ax.grid(True, linestyle=":", alpha=0.6)
-    ax.legend(loc="upper left", fontsize=8.5, framealpha=0.95)
+    ax.grid(True, linestyle=":", color="#CBD5E1", alpha=0.7)
+    ax.legend(loc="upper left", fontsize=8.2, frameon=True, facecolor="#FFFFFF", edgecolor="#E4EDE8")
 
     st.pyplot(fig)
     plt.close(fig)

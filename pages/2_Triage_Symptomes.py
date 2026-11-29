@@ -5,15 +5,15 @@ import streamlit as st
 
 from utils.database import add_triage_record, delete_triage_record, get_triage_history
 from utils.medical_logic import evaluer_triage_pcime, grouper_structures_sante
-from utils.profile_ui import render_sidebar_profile_selector
+from utils.ui_theme import inject_premium_theme, render_page_header
 
 # --------------------------------------------------
 # CONFIGURATION
 # --------------------------------------------------
 
 st.set_page_config(
-    page_title="Triage pédiatrique | MamaCare IA",
-    page_icon="🩺",
+    page_title="Triage des Symptômes — MamaCare IA",
+    page_icon="🌿",
     layout="wide",
 )
 
@@ -24,39 +24,7 @@ DATA_PATH = os.path.join(
     "symptomes_pcime.json",
 )
 
-st.markdown("""
-<style>
-    .main-title {
-        color: #176B87;
-        font-size: 32px;
-        font-weight: 800;
-    }
-    .subtitle {
-        color: #64748b;
-        font-size: 15px;
-    }
-    .section-title {
-        color: #176B87;
-        font-size: 21px;
-        font-weight: 700;
-    }
-    div.stButton > button {
-        background-color: #176B87;
-        color: white;
-        border-radius: 10px;
-        padding: 12px 20px;
-        font-weight: bold;
-        border: none;
-        width: 100%;
-    }
-    div.stButton > button:hover {
-        background-color: #12536a;
-        color: white;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-active_profile = render_sidebar_profile_selector()
+active_profile = inject_premium_theme(active_page="triage")
 
 
 # --------------------------------------------------
@@ -104,22 +72,12 @@ def afficher_structures_ziguinchor():
 # EN-TETE
 # --------------------------------------------------
 
-st.markdown(
-    '<div class="main-title">🩺 MamaCare IA</div>',
-    unsafe_allow_html=True,
+render_page_header(
+    "Triage des Symptômes (PCIME)",
+    "Évaluation structurée des signes d'alerte pour orienter rapidement les enfants de 0 à 5 ans.",
+    "triage",
+    active_profile,
 )
-
-st.subheader("Triage des symptômes pédiatriques")
-
-st.markdown(
-    '<div class="subtitle">'
-    'Assistant d’orientation sanitaire '
-    'pour les enfants de 0 à 5 ans.'
-    '</div>',
-    unsafe_allow_html=True,
-)
-
-st.divider()
 
 st.info(
     "Ce module aide à reconnaître certains signes nécessitant "
@@ -131,10 +89,7 @@ st.info(
 # FORMULAIRE
 # --------------------------------------------------
 
-st.markdown(
-    '<div class="section-title">👶 1. Informations sur l’enfant</div>',
-    unsafe_allow_html=True,
-)
+st.markdown("#### 1. Informations sur l'enfant")
 
 default_age = 6
 child_id = None
@@ -167,12 +122,7 @@ with st.form("formulaire_triage"):
 
     st.divider()
 
-    st.markdown(
-        '<div class="section-title">'
-        '🚨 2. Signes de danger'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown("#### 2. Signes de danger")
 
     st.warning(
         "Cochez tous les signes observés. "
@@ -191,12 +141,7 @@ with st.form("formulaire_triage"):
 
     st.divider()
 
-    st.markdown(
-        '<div class="section-title">'
-        '🔍 3. Autres symptômes observés'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown("#### 3. Autres symptômes observés")
 
     symptomes_coches = []
 

@@ -13,26 +13,25 @@ from utils.database import (
 )
 from utils.medical_logic import evaluer_calendrier_pev
 from utils.pdf_export import generer_pdf_carnet_vaccinal
-from utils.profile_ui import render_sidebar_profile_selector
+from utils.ui_theme import inject_premium_theme, render_page_header
 
 st.set_page_config(
-    page_title="4. Carnet & Calendrier Vaccinal - MamaCare IA",
-    page_icon="💉",
+    page_title="Carnet de Santé & Vaccination — MamaCare IA",
+    page_icon="🌿",
     layout="wide",
 )
+
+active_profile = inject_premium_theme(active_page="vaccins")
 
 # -------------------------------------------------------------
 # TITRE ET EN-TÊTE DU MODULE
 # -------------------------------------------------------------
-st.title("💉 Carnet de Santé & Rappels Vaccinaux")
-st.caption("Programme Élargi de Vaccination (PEV) — Ministère de la Santé du Sénégal")
-
-st.markdown("""
-Ce module permet aux mères et aux sages-femmes de suivre précisément les vaccins obligatoires et gratuits de l'enfant 
-selon le calendrier officiel du Sénégal, de simuler des rappels SMS/WhatsApp et de calculer le taux de couverture vaccinale.
-""")
-
-active_profile = render_sidebar_profile_selector()
+render_page_header(
+    "Carnet de Santé & Vaccination",
+    "Suivi personnalisé et gratuit du Programme Élargi de Vaccination (PEV) du Sénégal.",
+    "vaccins",
+    active_profile,
+)
 
 # -------------------------------------------------------------
 # CHARGEMENT DES DONNÉES DU SÉNÉGAL
