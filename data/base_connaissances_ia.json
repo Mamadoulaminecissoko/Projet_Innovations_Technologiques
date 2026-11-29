@@ -4,7 +4,7 @@
   "nom_projet": "MamaCare IA",
   "version": "2.0",
   "description": "Base de connaissances multilingue sur la santé maternelle et infantile.",
-  "langues": ["fr", "wo", "pu", "dio"],
+  "langues": ["fr", "wo", "pu", "sr"],
 
   "regles_ethiques": [
     "Informer et orienter uniquement à partir de recommandations sanitaires fiables et vérifiables.",
@@ -44,7 +44,7 @@
       "reponse_fr": "Non. Selon les recommandations de l'OMS, un bébé de moins de 6 mois doit bénéficier d'un allaitement maternel exclusif. Il reçoit uniquement du lait maternel, sans eau ni tisane, même lorsqu'il fait chaud. Le lait maternel lui apporte l'eau nécessaire. Si le bébé semble avoir soif, proposez-lui le sein plus fréquemment. Les médicaments et solutions de réhydratation orale prescrits ou indiqués par un professionnel de santé constituent des situations particulières.",
       "reponse_wo": "Déedéet. Li dale ci juddu ba 6 weer, xale bi ween kese la war a naan. Meewum yaay dafa am 88% ndox, su tangoon sax doyna ko. Jox ko ndox mën na ko indil biir bu daw.",
       "reponse_pu": "Alaa. Gila nde cukalel ngel jibinaa haa lebbi 6, kosam yumma tan ngel fotnoo yarde. Kosam yumma ina waɗi ndiyam 88%.",
-      "reponse_dio": "Hani. Bébé bi di 0 ba 6 mois, meew yaay rek la wara naan, boul ko diox ndox.",
+      "reponse_sr": "[Traduction en sérère à compléter] Non. Selon l'OMS, un bébé de moins de 6 mois doit recevoir uniquement le lait maternel, sans eau ni tisane.",
       "orientation": "information",
       "source": {
         "organisme": "OMS",
@@ -75,7 +75,7 @@
       "reponse_fr": "La fièvre chez un enfant nécessite une attention particulière. Évitez de trop couvrir l'enfant et continuez à lui proposer régulièrement le sein ou les liquides adaptés à son âge. Ne donnez aucun médicament sans avis d'un professionnel de santé. Si l'enfant a moins de 2 mois et présente une fièvre, ou s'il présente des convulsions, une grande léthargie, des difficultés respiratoires, des vomissements répétés ou refuse de boire ou de téter, rendez-vous immédiatement dans une structure de santé. Pour toute fièvre chez un jeune enfant, demandez conseil à un professionnel de santé.",
       "reponse_wo": "1) Wàññil يéere xale bi, bul ko muur lu bari. 2) Soccal ko ak ser bu tooy. 3) Nampalal ko bu baax. MOYTUL : Su xale bi amul 2 weer, walla mu feebar ba tayel, demal gaaw ci poste de santé bi gën a jege.",
       "reponse_pu": "Ustu comci cukalel ngel, lootaa ngel ndiyam. So ngel heɓaani lebbi 2 walla ngel tampii no feewi, yah jaaw to safrirde.",
-      "reponse_dio": "Waññil yéere xale bi, diox ko mu naan. Su fekke dafa tang lool wala mu sonn, demal ci dispensaire bi.",
+      "reponse_sr": "[Traduction en sérère à compléter] Évitez de trop couvrir l'enfant, proposez le sein souvent et consultez rapidement un poste de santé en cas de signe grave ou si l'enfant a moins de 2 mois.",
       "orientation": "urgence_si_signes_alerte",
       "source": {
         "organisme": "OMS",
@@ -106,7 +106,7 @@
       "reponse_fr": "La diarrhée peut entraîner une perte importante d'eau et de sels minéraux. Utilisez une solution de réhydratation orale (SRO) préparée exactement selon les instructions du sachet et les conseils d'un professionnel de santé. Continuez l'allaitement maternel et l'alimentation adaptée à l'âge de l'enfant. Si l'enfant présente du sang dans les selles, des yeux enfoncés, une incapacité à boire, une grande somnolence ou une aggravation de son état, rendez-vous immédiatement dans une structure de santé.",
       "reponse_wo": "Biir bu daw li ci gën a ragallu mooy xale bi ñàkk ndox. Jox ko SRO (Litresal) saa yu demee анаam, te nga koy nampal bu baax. Su amee deret ci biir bi walla mu bañ a naan, demal urgence ci poste de santé.",
       "reponse_pu": "Hokku ngel ndiyam SRO caggal nde ngel dogi fof, jokku e muyninde ngel. So ƴiiƴam yaltii heen, yah to safrirde.",
-      "reponse_dio": "Diox ko ndox SRO ak ween bu baax. Su amee deret wala mu bañ naan, demal gaaw ci centre de santé.",
+      "reponse_sr": "[Traduction en sérère à compléter] Donnez une solution de réhydratation orale (SRO), continuez l'allaitement et consultez d'urgence en cas de sang dans les selles ou d'épuisement.",
       "orientation": "urgence_si_signes_alerte",
       "source": {
         "organisme": "OMS",
@@ -135,7 +135,7 @@
       "reponse_fr": "En général, une vaccination interrompue ne signifie pas qu'il faut recommencer toutes les doses déjà reçues. Présentez-vous au poste de santé avec le carnet de santé de l'enfant. Un professionnel de santé vérifiera les doses déjà administrées et déterminera les vaccinations de rattrapage nécessaires selon le calendrier vaccinal national du Sénégal.",
       "reponse_wo": "Déedéet, kenn du ko tambaliwaat ci neen. Yóbbul carnet xale bi ci poste de santé bi, sage-femme bi dina ko ñaq dose bi mu ràtte woon te doo fey dara.",
       "reponse_pu": "Alaa, nawtu carnet cukalel ngel to poste de santé, ɓe ɓeyda heen ñawndugol ngol o ratti ngol.",
-      "reponse_dio": "Hani, yóbbul carnet bi ci poste de santé rek, sage-femme bi dina ko ñaq gratuitement.",
+      "reponse_sr": "[Traduction en sérère à compléter] On ne recommence jamais à zéro. Allez au poste de santé avec le carnet pour rattraper gratuitement la dose manquée.",
       "orientation": "consultation",
       "source": {
         "organisme": "Ministère de la Santé du Sénégal",
@@ -166,7 +166,7 @@
       "reponse_fr": "À partir de 6 mois, l'allaitement maternel doit continuer tout en introduisant progressivement des aliments complémentaires adaptés à l'âge et aux capacités de l'enfant. Les aliments locaux peuvent comprendre une bouillie de mil enrichie (rouye), de la farine de niébé, du bouye et des purées bien préparées de légumes ou de patate douce. La texture et la quantité doivent évoluer avec l'âge de l'enfant. Veillez à la propreté des aliments et à leur préparation sans risque d'étouffement.",
       "reponse_wo": "Su xale bi amee 6 weer, boolel nampal bi ak lekk yu nooy 2 ba 3 yoon ci bés bi : ruy bu ñu boole ak tigadege tuuti, ñébbe, bouye, walla patate bu ñu boj.",
       "reponse_pu": "Nde ngel heɓi lebbi 6, ɓeydu heen gosi (mbusiri) 2 haa 3 laabi ñalawma kala, e tigadege walla niebe.",
-      "reponse_dio": "Su amee 6 mois, boolel ween bi ak rouye bu am tigadege tuuti, bouye, wala pomme de terre bu ñu boj.",
+      "reponse_sr": "[Traduction en sérère à compléter] À 6 mois, continuez l'allaitement et ajoutez des bouillies enrichies (rouye, arachide, niébé, bouye) ou purées adaptées.",
       "orientation": "information",
       "source": {
         "organisme": "OMS",
