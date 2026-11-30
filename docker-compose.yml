@@ -1,0 +1,11 @@
+services:
+  mamacare-ia:
+    build: .
+    container_name: mamacare-ia-app
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./local_data:/app/local_data
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    restart: unless-stopped
