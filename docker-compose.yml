@@ -9,7 +9,7 @@ services:
       MYSQL_USER: mamacare
       MYSQL_PASSWORD: mamacare_pass
     ports:
-      - "3307:3306"
+      - "3308:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./sql/init_mamacare_mysql.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
@@ -32,7 +32,7 @@ services:
       PMA_USER: mamacare
       PMA_PASSWORD: mamacare_pass
     ports:
-      - "8081:80"
+      - "8085:80"
 
   mamacare-ia:
     build: .
