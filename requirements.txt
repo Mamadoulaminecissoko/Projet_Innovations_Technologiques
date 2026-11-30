@@ -6,3 +6,5 @@ SpeechRecognition>=3.10.0
 numpy>=1.26.0
 matplotlib>=3.8.0
 reportlab>=4.0.0
+pymysql>=1.1.0
+cryptography>=41.0.0

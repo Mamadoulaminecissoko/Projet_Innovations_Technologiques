@@ -1,11 +1,57 @@
 services:
+  mysql:
+    image: mysql:8.0
+    container_name: mamacare-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_mamacare_pass
+      MYSQL_DATABASE: mamacare_db
+      MYSQL_USER: mamacare
+      MYSQL_PASSWORD: mamacare_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init_mamacare_mysql.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "mamacare", "-pmamacare_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: mamacare-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: mamacare
+      PMA_PASSWORD: mamacare_pass
+    ports:
+      - "8081:80"
+
   mamacare-ia:
     build: .
     container_name: mamacare-ia-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
     ports:
       - "8501:8501"
     volumes:
       - ./local_data:/app/local_data
     environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-    restart: unless-stopped
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: mamacare
+      MYSQL_PASSWORD: mamacare_pass
+      MYSQL_DATABASE: mamacare_db
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+volumes:
+  mysql_data:
