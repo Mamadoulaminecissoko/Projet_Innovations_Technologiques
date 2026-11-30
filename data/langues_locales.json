@@ -15,7 +15,7 @@
       "fr": "Bienvenue sur MamaCare IA, votre assistante pour la santé de la mère et de l'enfant. Choisissez votre langue et posez votre question.",
       "wo": "Dalal ak jàmm ci MamaCare IA, sa ndimbal ci wàllu wér-gi-yaramu yaay ak xale. Tànnal sa làkk te laaj sa laaj.",
       "pu": "Bismillaama e MamaCare IA, wallitoowo maa e cellal yumma e cukalel. Suɓo ɗemngal maa, naamndo naamnal maa.",
-      "sr": "[Traduction en sérère à compléter] Bienvenue sur MamaCare IA, votre assistante pour la santé de la mère et de l'enfant. Choisissez votre langue et posez votre question."
+      "sr": "Garyô naa MamaCare IA ô hay geewana réew ké fô biyo deen nà santé deen."
     },
     {
       "id": "danger_urgence",
@@ -24,7 +24,7 @@
       "fr": "ATTENTION : Si votre enfant convulse, ne peut plus téter, vomit tout ou a du mal à respirer, emmenez-le TOUT DE SUITE au poste de santé le plus proche. Ne lui donnez aucun médicament sans avis médical.",
       "wo": "MOYTUL : Su xale bi daanoo, mënul namp, waccu lépp walla jafe nooy, yóbbu ko TEEY TEEY ci poste de santé bi gën a jege. Bul ko jox garab mukk.",
       "pu": "REE TO : So cukalel ngel daasii, waawaa muynude, tuuti fof walla heɓaani foofde no haaniri, naw ngel JOONI to safrirde. Woto hokku ngel lekki.",
-      "sr": "[Traduction en sérère à compléter] ATTENTION : Si votre enfant convulse, ne peut plus téter, vomit tout ou a du mal à respirer, emmenez-le tout de suite au poste de santé le plus proche."
+      "sr": "Wagn mouroo lénn jaadjo né warré sérré bota foupp mourén ô morceau lénn hôup na noumin bota faaheu. Biyolé jeega gaa tikk diik baato jïir thiérr ké mbélé roo rétii poste de santé nàa nojo gàa maatt."
     },
     {
       "id": "sro_diarrhee",
@@ -33,7 +33,7 @@
       "fr": "Pour préparer le SRO : versez 1 sachet entier dans 1 litre d'eau propre et fraîche. Mélangez bien. Donnez à boire à l'enfant par petites gorgées après chaque selle liquide, tout en continuant à le nourrir.",
       "wo": "Ni ñuy defare SRO : sotti benn sachet ci 1 litre ndox mu set te lew. Wëññil ko bu baax. Jox ko xale bi muy naan tuuti tuuti saa yu amee biir bu daw, te bul tàyyi ci nampal ko.",
       "pu": "No SRO heblirtee : werlu sase gooto e liitir ndiyam laaɓɗam. Jiiɓa no moƴƴi. Hokku cukalel ngel ina yara seeɗa seeɗa so dogii fof, jokku e muyninde ngel.",
-      "sr": "[Traduction en sérère à compléter] Pour préparer le SRO : versez 1 sachet entier dans 1 litre d'eau propre, mélangez bien et donnez à boire par petites gorgées après chaque selle liquide."
+      "sr": "Ko yiïp kàa sachet leng naa téeh nee na bouteille la nandoo na yée faday litre kaamàna ô yônîn bota faakh diiki koy ô thiôhaan ta yéeraan yakaan kée ô thiohaan ta niaamà."
     },
     {
       "id": "allaitement_exclusif",
@@ -42,7 +42,7 @@
       "fr": "De 0 à 6 mois, le lait maternel suffit entièrement. Ne donnez même pas une goutte d'eau : le lait de la mère contient déjà toute l'eau nécessaire pour étancher la soif du bébé.",
       "wo": "Li dale ci juddu ba 6 weer, ween kese la xale bi soxla. Bul ko jox benn toppu ndox : meewum yaay dafa ëmb ndox mu doy ngir marum bobe bi.",
       "pu": "Gila jibinannde haa lebbi 6, kosam yumma tan heƴi. Woto jox ngel hay toɓɓere ndiyam : kosam yumma ina jogii ndiyam heewɗam.",
-      "sr": "[Traduction en sérère à compléter] De 0 à 6 mois, le lait maternel suffit entièrement. Ne donnez même pas une goutte d'eau."
+      "sr": "Écoutez le message en Sérère ci-dessous (résumé FR : de 0 à 6 mois, le lait maternel suffit entièrement, sans eau ni tisane)."
     }
   ]
 }
