@@ -1,5 +1,7 @@
 # 🤱 MamaCare IA — Santé Maternelle & Pédiatrie (0–5 ans)
 
+🌐 **Application en ligne :** [Accéder à MamaCare IA](https://projetinnovationstechnologiques-2g5f7dp9zdzzsxqbasd2y3.streamlit.app/)
+
 **Université Assane Seck de Ziguinchor (UASZ)** — UFR Sciences et Technologies — Département d'Informatique  
 **Licence 3 Ingénierie Informatique — Cours : Innovation Technologique (Groupe N° 10)**
 
